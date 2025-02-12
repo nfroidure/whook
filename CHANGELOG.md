@@ -1,3 +1,7 @@
+# [19.0.0-alpha.0](https://github.com/nfroidure/whook/compare/v18.1.0...v19.0.0-alpha.0) (2025-02-12)
+
+
+
 # [18.1.0](https://github.com/nfroidure/whook/compare/v18.0.3...v18.1.0) (2024-12-11)
 
 

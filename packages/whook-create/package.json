@@ -22,7 +22,7 @@
     }
   },
   "name": "@whook/create",
-  "version": "18.1.0",
+  "version": "19.0.0-alpha.0",
   "description": "Kickstart a new Whook server",
   "type": "module",
   "main": "dist/index.js",
@@ -68,7 +68,7 @@
   },
   "homepage": "https://github.com/nfroidure/whook",
   "dependencies": {
-    "@whook/example": "^18.1.0",
+    "@whook/example": "^19.0.0-alpha.0",
     "axios": "^1.7.9",
     "common-services": "^17.0.1",
     "debug": "^4.3.7",
