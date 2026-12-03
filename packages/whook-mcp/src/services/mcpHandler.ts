@@ -28,13 +28,14 @@ import {
 } from 'ya-json-schema-types';
 import { type AppEnvVars, type NodeEnv } from 'application-services';
 import {
-  OpenAPIExtension,
+  type OpenAPIExtension,
   type OpenAPIMethod,
-  OpenAPIParameter,
+  type OpenAPIParameter,
   type OpenAPISecurityRequirement,
   ensureResolvedObject,
 } from 'ya-open-api-types';
 import { YError, printStackTrace } from 'yerror';
+import { bundle } from '@apidevtools/json-schema-ref-parser';
 
 const PARAMETERS_LOCATION: Record<
   OpenAPIParameter<unknown, OpenAPIExtension>['in'],
@@ -120,7 +121,7 @@ async function initMCPHandler({
 }: WhookMCPHandlerDependencies): Promise<Provider<WhookMCPHandlerService>> {
   log('warning', `💻 - Starting the MCPServer service.`);
 
-  const toolsCache: Record<string, Tool | 'skipped'> = {};
+  const toolsCache: Record<string, [Tool, Tool] | ['skipped']> = {};
 
   if (MCP_OPTIONS.prebuildTools) {
     log('debug', `🔧 - Pre-building tools!`);
@@ -136,7 +137,7 @@ async function initMCPHandler({
         continue;
       }
 
-      const tool = await buildTool(operation, config.method, config.config);
+      const [tool] = await buildTool(operation, config.method, config.config);
 
       if (tool !== 'skipped') {
         schemaValidators(tool.inputSchema, `mcp:${operationId}:input`);
@@ -151,7 +152,7 @@ async function initMCPHandler({
     operation: WhookOpenAPIOperation,
     method: OpenAPIMethod,
     config?: WhookRouteConfig,
-  ) {
+  ): Promise<[Tool, Tool] | ['skipped']> {
     const operationId = operation.operationId;
 
     if (toolsCache[operationId]) {
@@ -177,7 +178,7 @@ async function initMCPHandler({
         'debug',
         `🤷 - Filtering "${operationId}" operation (mode: "${MCP_OPTIONS.rules?.mode}")!`,
       );
-      toolsCache[operationId] = 'skipped';
+      toolsCache[operationId] = ['skipped'];
       return toolsCache[operationId];
     }
 
@@ -223,7 +224,66 @@ async function initMCPHandler({
           format: 'binary',
         }
       : undefined;
-
+    const inputSchema = {
+      type: 'object',
+      required: [
+        ...new Set(
+          parameters
+            .filter((parameter) => parameter.required)
+            .map((parameter) => PARAMETERS_LOCATION[parameter.in]),
+        ),
+        ...(requestBody?.required ? ['body'] : []),
+      ],
+      properties: parameters.reduce(
+        (properties, parameter) => ({
+          ...properties,
+          [PARAMETERS_LOCATION[parameter.in]]:
+            parameter.in === 'querystring'
+              ? 'schema' in parameter
+                ? (parameter.schema as ExpressiveJSONSchema)
+                : true
+              : ({
+                  type: 'object',
+                  required: [
+                    ...new Set(
+                      (
+                        (
+                          properties[
+                            PARAMETERS_LOCATION[parameter.in]
+                          ] as ObjectJSONSchema
+                        )?.required || []
+                      ).concat(parameter.required ? [parameter.name] : []),
+                    ),
+                  ],
+                  properties: {
+                    ...((
+                      properties[
+                        PARAMETERS_LOCATION[parameter.in]
+                      ] as ObjectJSONSchema
+                    )?.properties || {}),
+                    [parameter.name]:
+                      'schema' in parameter
+                        ? {
+                            description: parameter.description,
+                            ...parameter.schema,
+                          }
+                        : true,
+                  },
+                } as ExpressiveJSONSchema),
+        }),
+        (bodySchema
+          ? {
+              body: bodySchema,
+            }
+          : {}) as NonNullable<ObjectJSONSchema['properties']>,
+      ),
+    } as unknown as Tool['inputSchema'];
+    const outputSchema =
+      responsesSchemas.length === 1
+        ? (responsesSchemas[0] as ExpressiveJSONSchema)
+        : responsesSchemas.length
+          ? { oneOf: responsesSchemas }
+          : undefined;
     const tool: Tool = {
       name: operationId,
       description: operation.summary || '',
@@ -240,71 +300,43 @@ async function initMCPHandler({
         destructiveHint: ['put', 'post', 'patch', 'delete'].includes(method),
         openWorldHint: true,
       },
-      inputSchema: {
-        type: 'object',
-        required: [
-          ...new Set(
-            parameters
-              .filter((parameter) => parameter.required)
-              .map((parameter) => PARAMETERS_LOCATION[parameter.in]),
-          ),
-          ...(requestBody?.required ? ['body'] : []),
-        ],
-        properties: parameters.reduce(
-          (properties, parameter) => ({
-            ...properties,
-            [PARAMETERS_LOCATION[parameter.in]]:
-              parameter.in === 'querystring'
-                ? 'schema' in parameter
-                  ? (parameter.schema as ExpressiveJSONSchema)
-                  : true
-                : ({
-                    type: 'object',
-                    required: [
-                      ...new Set(
-                        (
-                          (
-                            properties[
-                              PARAMETERS_LOCATION[parameter.in]
-                            ] as ObjectJSONSchema
-                          )?.required || []
-                        ).concat(parameter.required ? [parameter.name] : []),
-                      ),
-                    ],
-                    properties: {
-                      ...((
-                        properties[
-                          PARAMETERS_LOCATION[parameter.in]
-                        ] as ObjectJSONSchema
-                      )?.properties || {}),
-                      [parameter.name]:
-                        'schema' in parameter
-                          ? {
-                              description: parameter.description,
-                              ...parameter.schema,
-                            }
-                          : true,
-                    },
-                  } as ExpressiveJSONSchema),
-          }),
-          (bodySchema
-            ? {
-                body: bodySchema,
-              }
-            : {}) as NonNullable<ObjectJSONSchema['properties']>,
-        ),
-      } as unknown as Tool['inputSchema'],
-      outputSchema:
-        responsesSchemas.length === 1
-          ? (responsesSchemas[0] as ExpressiveJSONSchema)
-          : responsesSchemas.length
-            ? { oneOf: responsesSchemas }
-            : undefined,
+      inputSchema,
+      outputSchema,
     };
 
-    toolsCache[operation.operationId] = tool;
+    const advertizedTool: Tool = {
+      ...tool,
+      inputSchema: await bundle(
+        {
+          $ref: `#/$defs/${operation.operationId}Input`,
+          components: DEFINITIONS.components,
+          $defs: {
+            [`${operation.operationId}Input`]: inputSchema,
+          },
+        },
+        {
+          resolve: { http: false },
+        },
+      ),
+      outputSchema: outputSchema
+        ? await bundle(
+            {
+              $ref: `#/$defs/${operation.operationId}Output`,
+              components: DEFINITIONS.components,
+              $defs: {
+                [`${operation.operationId}Output`]: outputSchema,
+              },
+            },
+            {
+              resolve: { http: false },
+            },
+          )
+        : undefined,
+    };
 
-    return tool;
+    toolsCache[operation.operationId] = [tool, advertizedTool];
+
+    return [tool, advertizedTool];
   }
 
   function checkSecurityScopes(
@@ -349,6 +381,7 @@ async function initMCPHandler({
 
         const scopes = authenticationData?.scopes || [];
         const tools: Tool[] = [];
+        const advertizedTools: Tool[] = [];
 
         for (const [operationId, config] of Object.entries(
           DEFINITIONS.configs,
@@ -377,10 +410,15 @@ async function initMCPHandler({
             continue;
           }
 
-          const tool = await buildTool(operation, config.method, config.config);
+          const [tool, advertizedTool] = await buildTool(
+            operation,
+            config.method,
+            config.config,
+          );
 
           if (tool !== 'skipped') {
             tools.push(tool);
+            advertizedTools.push(advertizedTool);
           }
         }
 
@@ -407,11 +445,13 @@ async function initMCPHandler({
       const definition = DEFINITIONS.configs[request.params.name];
       const tool =
         definition?.type === 'route' && definition.operation
-          ? await buildTool(
-              definition.operation,
-              definition.method,
-              definition.config,
-            )
+          ? (
+              await buildTool(
+                definition.operation,
+                definition.method,
+                definition.config,
+              )
+            )[0]
           : undefined;
 
       if (

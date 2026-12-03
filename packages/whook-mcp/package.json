@@ -74,6 +74,7 @@
     "@whook/authorization": "^27.0.3",
     "@whook/whook": "^27.0.3",
     "common-services": "^20.1.0",
+    "@apidevtools/json-schema-ref-parser": "^16.1.1",
     "knifecycle": "^21.4.0",
     "ya-json-schema-types": "^2.0.2",
     "ya-open-api-types": "^2.2.0",
