@@ -306,31 +306,37 @@ async function initMCPHandler({
 
     const advertizedTool: Tool = {
       ...tool,
-      inputSchema: await bundle(
-        {
-          $ref: `#/$defs/${operation.operationId}Input`,
-          components: DEFINITIONS.components,
-          $defs: {
-            [`${operation.operationId}Input`]: inputSchema,
+      inputSchema: {
+        ...(await bundle(
+          {
+            $ref: `#/$defs/${operation.operationId}Input`,
+            components: DEFINITIONS.components,
+            $defs: {
+              [`${operation.operationId}Input`]: inputSchema,
+            },
           },
-        },
-        {
-          resolve: { http: false },
-        },
-      ),
+          {
+            resolve: { http: false },
+          },
+        )),
+        type: 'object',
+      },
       outputSchema: outputSchema
-        ? await bundle(
-            {
-              $ref: `#/$defs/${operation.operationId}Output`,
-              components: DEFINITIONS.components,
-              $defs: {
-                [`${operation.operationId}Output`]: outputSchema,
+        ? {
+            ...(await bundle(
+              {
+                $ref: `#/$defs/${operation.operationId}Output`,
+                components: DEFINITIONS.components,
+                $defs: {
+                  [`${operation.operationId}Output`]: outputSchema,
+                },
               },
-            },
-            {
-              resolve: { http: false },
-            },
-          )
+              {
+                resolve: { http: false },
+              },
+            )),
+            type: 'object',
+          }
         : undefined,
     };
 
