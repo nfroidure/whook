@@ -181,7 +181,7 @@ describe('wrapHTTPRouterWithMCPServer', () => {
     }).toMatchInlineSnapshot(`
      {
        "data": "event: message
-     data: {"result":{"tools":[{"name":"getPing","description":"Checks API's availability.","annotations":{"readOnlyHint":true,"idempotentHint":true,"destructiveHint":false,"openWorldHint":true},"inputSchema":{"type":"object","required":[],"properties":{}},"outputSchema":{"type":"object","required":["status","body"],"properties":{"status":{"const":200},"body":{"type":"object","additionalProperties":false,"properties":{"pong":{"type":"string","enum":["pong"]}}}}}}]},"jsonrpc":"2.0","id":2}
+     data: {"result":{"tools":[{"name":"getPing","description":"Checks API's availability.","annotations":{"readOnlyHint":true,"idempotentHint":true,"destructiveHint":false,"openWorldHint":true},"inputSchema":{"$ref":"#/$defs/getPingInput","components":{},"$defs":{"getPingInput":{"type":"object","required":[],"properties":{}}}},"outputSchema":{"type":"object","properties":{"result":{"$ref":"#/properties/result/$defs/getPingOutput","components":{},"$defs":{"getPingOutput":{"type":"object","required":["status","body"],"properties":{"status":{"const":200},"body":{"type":"object","additionalProperties":false,"properties":{"pong":{"type":"string","enum":["pong"]}}}}}}}},"required":["result"]}}]},"jsonrpc":"2.0","id":2}
 
      ",
        "headers": {

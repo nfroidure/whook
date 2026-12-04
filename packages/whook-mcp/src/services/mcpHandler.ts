@@ -425,7 +425,7 @@ async function initMCPHandler({
         log('debug', `➕ - Found ${tools.length} tools!`);
 
         return {
-          tools,
+          tools: advertizedTools,
         };
       } catch (err) {
         log('error', `❌ - Failed to list MCP tools!`);
