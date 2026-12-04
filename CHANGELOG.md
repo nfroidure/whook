@@ -1,3 +1,4 @@
+
 ## [27.0.3](https://github.com/nfroidure/whook/compare/v27.0.2...v27.0.3) (2026-11-13)
 
 ### Bug Fixes

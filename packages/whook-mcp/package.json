@@ -23,7 +23,7 @@
     }
   },
   "name": "@whook/mcp",
-  "version": "27.0.3",
+  "version": "27.1.0",
   "description": "Adds an MCP server that proxies the API routes",
   "type": "module",
   "publishConfig": {
@@ -69,12 +69,12 @@
   },
   "homepage": "https://github.com/nfroidure/whook",
   "dependencies": {
+    "@apidevtools/json-schema-ref-parser": "^16.1.1",
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.4.0",
     "@whook/authorization": "^27.0.3",
     "@whook/whook": "^27.0.3",
     "common-services": "^20.1.0",
-    "@apidevtools/json-schema-ref-parser": "^16.1.1",
     "knifecycle": "^21.4.0",
     "ya-json-schema-types": "^2.0.2",
     "ya-open-api-types": "^2.2.0",
