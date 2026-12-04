@@ -1,3 +1,9 @@
+## [27.0.3](https://github.com/nfroidure/whook/compare/v27.1.1...v27.0.3) (2026-12-04)
+
+### Bug Fixes
+
+* **@whook/mcp:** fix tools with object type ([5f87999](https://github.com/nfroidure/whook/commit/5f87999e44c22d1dbb9f0b37d03bb42210b5fe54))
+
 ## [27.0.3](https://github.com/nfroidure/whook/compare/v27.1.0...v27.0.3) (2026-12-04)
 
 ### Bug Fixes
