@@ -1,3 +1,13 @@
+## [27.0.3](https://github.com/nfroidure/whook/compare/v27.1.2...v27.0.3) (2026-12-16)
+
+### Features
+
+* **@whook/mcp:** allow to avoid refs ([771222e](https://github.com/nfroidure/whook/commit/771222e9255243a4d07d734e2ce16cecb3a3c3ad))
+
+### Bug Fixes
+
+* **@whook/mcp:** clean up schemas ([beaa457](https://github.com/nfroidure/whook/commit/beaa4572f7aa70742a6d16119e192be5282710b4))
+
 ## [27.0.3](https://github.com/nfroidure/whook/compare/v27.1.1...v27.0.3) (2026-12-04)
 
 ### Bug Fixes
