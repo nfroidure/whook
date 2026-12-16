@@ -11,7 +11,7 @@ import { type LogService, noop } from 'common-services';
 import { alsoInject, wrapInitializer } from 'knifecycle';
 import { type Dependencies, type ProviderInitializer } from 'knifecycle';
 import { type IncomingMessage, type ServerResponse } from 'node:http';
-import { hasYErrorCode, printStackTrace } from 'yerror';
+import { hasYErrorCode, pickYErrorWithCode, printStackTrace } from 'yerror';
 import { YHTTPError } from 'yhttperror';
 
 import {
@@ -77,12 +77,22 @@ export default function wrapHTTPRouterWithMCPServer<D extends Dependencies>(
           throw new YHTTPError(401, 'E_UNAUTHORIZED', [type]);
         }
 
-        const authenticationData = await authentication.check('bearer', {
-          hash: data,
-        });
+        try {
+          const authenticationData = await authentication.check('bearer', {
+            hash: data,
+          });
 
-        log('debug', '➕ - MCP request authenticated');
-        return authenticationData;
+          log('debug', '➕ - MCP request authenticated');
+          return authenticationData;
+        } catch (err) {
+          const castedErr = pickYErrorWithCode(err, 'E_JWT_EXPIRED');
+
+          if (castedErr) {
+            throw YHTTPError.wrap(castedErr, 'E_UNAUTHORIZED', [type], 401);
+          }
+
+          throw err;
+        }
       };
 
       async function customHTTPRouter(
@@ -101,9 +111,7 @@ export default function wrapHTTPRouterWithMCPServer<D extends Dependencies>(
                 await checkAuthentication(req);
             }
           } catch (err) {
-            const castedErr = hasYErrorCode(err, 'E_UNAUTHORIZED');
-
-            if (castedErr) {
+            if (hasYErrorCode(err, 'E_UNAUTHORIZED')) {
               // TODO: Eventually allow the MCP server for
               // anonymous requests later. The main problem
               // is that the MCP protocol errors seem to

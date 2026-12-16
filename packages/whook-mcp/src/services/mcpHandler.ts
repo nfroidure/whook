@@ -29,9 +29,11 @@ import {
 import { type AppEnvVars, type NodeEnv } from 'application-services';
 import {
   type OpenAPIExtension,
+  type OpenAPIPath,
   type OpenAPIMethod,
   type OpenAPIParameter,
   type OpenAPISecurityRequirement,
+  cleanupOpenAPI,
   ensureResolvedObject,
 } from 'ya-open-api-types';
 import { YError, printStackTrace } from 'yerror';
@@ -137,7 +139,12 @@ async function initMCPHandler({
         continue;
       }
 
-      const [tool] = await buildTool(operation, config.method, config.config);
+      const [tool] = await buildTool(
+        operation,
+        config.path,
+        config.method,
+        config.config,
+      );
 
       if (tool !== 'skipped') {
         schemaValidators(tool.inputSchema, `mcp:${operationId}:input`);
@@ -150,6 +157,7 @@ async function initMCPHandler({
 
   async function buildTool(
     operation: WhookOpenAPIOperation,
+    path: OpenAPIPath,
     method: OpenAPIMethod,
     config?: WhookRouteConfig,
   ): Promise<[Tool, Tool] | ['skipped']> {
@@ -303,6 +311,15 @@ async function initMCPHandler({
       inputSchema,
       outputSchema,
     };
+    const cleanedOpenAPI = await cleanupOpenAPI({
+      ...API,
+      paths: {
+        [path]: {
+          parameters: API?.paths?.[path]?.parameters || [],
+          [method]: API.paths?.[path]?.[method],
+        },
+      },
+    } as WhookOpenAPI);
 
     const advertizedTool: Tool = {
       ...tool,
@@ -310,7 +327,7 @@ async function initMCPHandler({
         ...(await bundle(
           {
             $ref: `#/$defs/${operation.operationId}Input`,
-            components: DEFINITIONS.components,
+            components: cleanedOpenAPI.components,
             $defs: {
               [`${operation.operationId}Input`]: inputSchema,
             },
@@ -326,7 +343,7 @@ async function initMCPHandler({
             ...(await bundle(
               {
                 $ref: `#/$defs/${operation.operationId}Output`,
-                components: DEFINITIONS.components,
+                components: cleanedOpenAPI.components,
                 $defs: {
                   [`${operation.operationId}Output`]: outputSchema,
                 },
@@ -418,6 +435,7 @@ async function initMCPHandler({
 
           const [tool, advertizedTool] = await buildTool(
             operation,
+            config.path,
             config.method,
             config.config,
           );
@@ -454,6 +472,7 @@ async function initMCPHandler({
           ? (
               await buildTool(
                 definition.operation,
+                definition.path,
                 definition.method,
                 definition.config,
               )
