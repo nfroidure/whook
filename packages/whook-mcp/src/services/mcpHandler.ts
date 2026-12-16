@@ -37,7 +37,7 @@ import {
   ensureResolvedObject,
 } from 'ya-open-api-types';
 import { YError, printStackTrace } from 'yerror';
-import { bundle } from '@apidevtools/json-schema-ref-parser';
+import { bundle, dereference } from '@apidevtools/json-schema-ref-parser';
 
 const PARAMETERS_LOCATION: Record<
   OpenAPIParameter<unknown, OpenAPIExtension>['in'],
@@ -72,6 +72,10 @@ export interface WhookMCPOptions {
   };
   /** The MCP server path */
   path: `/${string}`;
+  /** Avoid $refs since some clients does not support it.
+   * It will though remove circular schemas capabilities.
+   */
+  avoidSchemasRefs: boolean;
   /** Allows to prebuild definitions at startup (default: false) */
   prebuildTools: boolean;
   /** Security requirements keys to check
@@ -320,38 +324,52 @@ async function initMCPHandler({
         },
       },
     } as WhookOpenAPI);
+    const finalInputSchema = {
+      $ref: `#/$defs/${operation.operationId}Input`,
+      components: cleanedOpenAPI.components,
+      $defs: {
+        [`${operation.operationId}Input`]: inputSchema,
+      },
+    };
+    const finalOutputSchema = {
+      $ref: `#/$defs/${operation.operationId}Output`,
+      components: cleanedOpenAPI.components,
+      $defs: {
+        [`${operation.operationId}Output`]: outputSchema,
+      },
+    };
 
     const advertizedTool: Tool = {
       ...tool,
       inputSchema: {
-        ...(await bundle(
-          {
-            $ref: `#/$defs/${operation.operationId}Input`,
-            components: cleanedOpenAPI.components,
-            $defs: {
-              [`${operation.operationId}Input`]: inputSchema,
-            },
-          },
-          {
-            resolve: { http: false },
-          },
-        )),
+        ...(MCP_OPTIONS.avoidSchemasRefs
+          ? {
+              ...(await dereference(finalInputSchema, {
+                resolve: { http: false },
+                dereference: { circular: 'ignore' },
+              })),
+              components: undefined,
+              $defs: undefined,
+            }
+          : await bundle(finalInputSchema, {
+              resolve: { http: false },
+            })),
         type: 'object',
       },
       outputSchema: outputSchema
         ? {
-            ...(await bundle(
-              {
-                $ref: `#/$defs/${operation.operationId}Output`,
-                components: cleanedOpenAPI.components,
-                $defs: {
-                  [`${operation.operationId}Output`]: outputSchema,
-                },
-              },
-              {
-                resolve: { http: false },
-              },
-            )),
+            ...(MCP_OPTIONS.avoidSchemasRefs
+              ? {
+                  ...(await dereference(finalOutputSchema, {
+                    resolve: { http: false },
+                    dereference: { circular: 'ignore' },
+                  })),
+                  components: undefined,
+                  $defs: undefined,
+                }
+              : await bundle(finalOutputSchema, {
+                  resolve: { http: false },
+                })),
             type: 'object',
           }
         : undefined,

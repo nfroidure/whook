@@ -56,6 +56,7 @@ describe('wrapHTTPRouterWithMCPServer', () => {
     },
     path: '/mcp',
     prebuildTools: true,
+    avoidSchemasRefs: false,
     securityKeys: ['bearerAuth'],
   };
   const DEFINITIONS: WhookDefinitions = {
@@ -182,6 +183,229 @@ describe('wrapHTTPRouterWithMCPServer', () => {
      {
        "data": "event: message
      data: {"result":{"tools":[{"name":"getPing","description":"Checks API's availability.","annotations":{"readOnlyHint":true,"idempotentHint":true,"destructiveHint":false,"openWorldHint":true},"inputSchema":{"$ref":"#/$defs/getPingInput","components":{},"$defs":{"getPingInput":{"type":"object","required":[],"properties":{}}},"type":"object"},"outputSchema":{"$ref":"#/$defs/getPingOutput","components":{},"$defs":{"getPingOutput":{"type":"object","required":["status","body"],"properties":{"status":{"const":200},"body":{"type":"object","additionalProperties":false,"properties":{"pong":{"type":"string","enum":["pong"]}}}}}},"type":"object"}}]},"jsonrpc":"2.0","id":2}
+
+     ",
+       "headers": {
+         "cache-control": "no-cache, no-transform",
+         "connection": undefined,
+         "content-type": "text/event-stream",
+         "date": undefined,
+         "etag": undefined,
+         "keep-alive": undefined,
+         "last-modified": undefined,
+         "server": undefined,
+         "transfer-encoding": "chunked",
+         "x-accel-buffering": "no",
+       },
+       "status": 200,
+     }
+    `);
+    expect({
+      debugCalls: logger.debug.mock.calls.sort(sortLogs),
+      logErrorCalls: logger.error.mock.calls,
+      autoloaderCalls: $autoload.mock.calls,
+      authenticationCheckCalls: authentication.check.mock.calls,
+    }).toMatchInlineSnapshot(`
+     {
+       "authenticationCheckCalls": [
+         [
+           "bearer",
+           {
+             "hash": "a_valid_token",
+           },
+         ],
+       ],
+       "autoloaderCalls": [
+         [
+           "BUFFER_LIMIT",
+         ],
+         [
+           "PARSERS",
+         ],
+         [
+           "STRINGIFIERS",
+         ],
+         [
+           "DECODERS",
+         ],
+         [
+           "ENCODERS",
+         ],
+         [
+           "COERCION_OPTIONS",
+         ],
+         [
+           "SCHEMA_VALIDATORS_OPTIONS",
+         ],
+         [
+           "TIMEOUT",
+         ],
+         [
+           "TRANSACTIONS",
+         ],
+         [
+           "SHIELD_CHAR",
+         ],
+         [
+           "MAX_CLEAR_CHARS",
+         ],
+         [
+           "MAX_CLEAR_RATIO",
+         ],
+         [
+           "SENSIBLE_PROPS",
+         ],
+         [
+           "SENSIBLE_HEADERS",
+         ],
+         [
+           "uniqueId",
+         ],
+         [
+           "ERRORS_DESCRIPTORS",
+         ],
+         [
+           "DEFAULT_ERROR_CODE",
+         ],
+         [
+           "QUERY_PARSER_OPTIONS",
+         ],
+         [
+           "PROCESS_NAME",
+         ],
+         [
+           "SIGNALS",
+         ],
+         [
+           "HTTP_SERVER_OPTIONS",
+         ],
+       ],
+       "debugCalls": [
+         [
+           "⌛ - Delay service initialized.",
+         ],
+         [
+           "⏳ - Cancelling pending timeouts:",
+           0,
+         ],
+         [
+           "✅ - Closing HTTP server.",
+         ],
+         [
+           "✔️ - HTTP server closed!",
+         ],
+         [
+           "❤️ - Initializing the APM service.",
+         ],
+         [
+           "➕ - Found 1 tools!",
+         ],
+         [
+           "➕ - Listing tools!",
+         ],
+         [
+           "➕ - MCP request authenticated",
+         ],
+         [
+           "👣 - Logging service initialized.",
+         ],
+         [
+           "💱 - HTTP Transaction initialized.",
+         ],
+         [
+           "📇 - Process service initialized.",
+         ],
+         [
+           "🔧 - Building tool for getPing!",
+         ],
+         [
+           "🔧 - Pre-building tools!",
+         ],
+         [
+           "🕶️ - Initializing the obfuscator service.",
+         ],
+         [
+           "🙋 - MCP authentication: ",
+           "{"scopes":["user"]}",
+         ],
+         [
+           "🚦 - HTTP Router initialized.",
+         ],
+       ],
+       "logErrorCalls": [
+         [
+           "🖃 - Initializing the validators service.",
+         ],
+         [
+           "⌨️ - Initializing the basic query parser.",
+         ],
+         [
+           "💻 - Starting the MCPServer service.",
+         ],
+         [
+           "💁 - Serving API through MCP (path: /mcp)",
+         ],
+         [
+           "🎙️ - HTTP Server listening at "http://localhost:11111".",
+         ],
+         [
+           "On air 🚀🌕",
+         ],
+       ],
+     }
+    `);
+  });
+
+  test('should list tools (without refs)', async () => {
+    const PORT = 11111;
+    $.register(constant('PORT', PORT));
+    $.register(
+      constant('MCP_OPTIONS', { ...MCP_OPTIONS, avoidSchemasRefs: true }),
+    );
+
+    time.mockReturnValue(new Date('2010-03-06T00:00:00Z').getTime());
+
+    const { $instance } = await prepareProcess(
+      ['$instance', 'httpServer', 'process'],
+      $,
+    );
+
+    authentication.check.mockResolvedValueOnce({
+      scopes: ['user'],
+    });
+
+    const { status, headers, data } = await axios({
+      method: 'post',
+      url: `http://${HOST}:${PORT}${MCP_OPTIONS.path}`,
+      headers: {
+        'user-agent': '__avoid_axios_version__',
+        Authorization: 'bearer a_valid_token',
+        Accept: 'application/json; text/event-stream',
+        'Content-Type': 'application/json',
+      },
+      data: { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+      validateStatus: () => true,
+    });
+
+    await $instance.destroy();
+
+    expect({
+      status,
+      headers: {
+        ...headers,
+        // Erasing the Date header that may be added by Axios :/
+        date: undefined,
+        etag: undefined,
+        'last-modified': undefined,
+        server: undefined,
+        connection: undefined,
+        'keep-alive': undefined,
+      },
+      data,
+    }).toMatchInlineSnapshot(`
+     {
+       "data": "event: message
+     data: {"result":{"tools":[{"name":"getPing","description":"Checks API's availability.","annotations":{"readOnlyHint":true,"idempotentHint":true,"destructiveHint":false,"openWorldHint":true},"inputSchema":{"type":"object","required":[],"properties":{}},"outputSchema":{"type":"object","required":["status","body"],"properties":{"status":{"const":200},"body":{"type":"object","additionalProperties":false,"properties":{"pong":{"type":"string","enum":["pong"]}}}}}}]},"jsonrpc":"2.0","id":2}
 
      ",
        "headers": {
