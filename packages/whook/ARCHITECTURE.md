@@ -67,7 +67,7 @@ The Whook's main file exports :
 - its specific `knifecycle` compatible services,
 - a few bootstrapping functions designed to be customizable.
 
-[See in context](./src/index.ts#L228-L233)
+[See in context](./src/index.ts#L225-L230)
 
 
 
@@ -77,7 +77,7 @@ Whook exposes a `runProcess` function to programmatically spawn
  its process. It is intended to be reusable and injectable so
  that projects can override the whole `whook` default behavior.
 
-[See in context](./src/index.ts#L235-L239)
+[See in context](./src/index.ts#L232-L236)
 
 
 
@@ -90,7 +90,7 @@ Whook exposes a `prepareProcess` function to create its
  containing the bootstrapped environment and allowing
  to complete and run the process.
 
-[See in context](./src/index.ts#L302-L309)
+[See in context](./src/index.ts#L299-L306)
 
 
 
@@ -102,7 +102,7 @@ The Whook `prepareEnvironment` function aims to provide the complete
  provides a chance to override some services/constants
  before actually preparing the server in actual projects main file.
 
-[See in context](./src/index.ts#L332-L338)
+[See in context](./src/index.ts#L329-L335)
 
 
 
@@ -113,7 +113,7 @@ Whook's embed a few default initializers proxied from
  folder. It can be wrapped or overridden, at will, later
  in a project using overrides.
 
-[See in context](./src/index.ts#L349-L354)
+[See in context](./src/index.ts#L346-L351)
 
 
 
@@ -151,7 +151,7 @@ If no `HOST` configuration is specified, this service tries
 
 This service detects the machine internal IP automagically.
 
-[See in context](./src/services/INTERNAL_IP.ts#L5-L8)
+[See in context](./src/services/INTERNAL_IP.ts#L6-L9)
 
 
 
@@ -161,7 +161,7 @@ The Whook server heavily rely on the process working directory
  to dynamically load contents. We are making it available to
  the DI system as a constant.
 
-[See in context](./src/index.ts#L387-L391)
+[See in context](./src/index.ts#L384-L388)
 
 
 
@@ -177,7 +177,7 @@ Provides a `PORT` from the ENV var and checks its value.
 
 This service detects a free port automagically.
 
-[See in context](./src/services/AVAILABLE_PORT.ts#L5-L7)
+[See in context](./src/services/AVAILABLE_PORT.ts#L6-L8)
 
 
 
@@ -186,7 +186,7 @@ This service detects a free port automagically.
 Whook uses the `common-services` `resolve` service to allow
  to easily mock/decorate all ESM resolutions.
 
-[See in context](./src/index.ts#L395-L398)
+[See in context](./src/index.ts#L392-L395)
 
 
 
@@ -195,7 +195,7 @@ Whook uses the `common-services` `resolve` service to allow
 Whook uses the `common-services` `importer` service to allow
  to easily mock/decorate all ESM dynamic imports.
 
-[See in context](./src/index.ts#L401-L404)
+[See in context](./src/index.ts#L398-L401)
 
 
 
@@ -204,7 +204,7 @@ Whook uses the `common-services` `importer` service to allow
 Whook uses a built in `exit` service to allow
  to easily mock/decorate the app exit.
 
-[See in context](./src/index.ts#L407-L410)
+[See in context](./src/index.ts#L404-L407)
 
 
 
@@ -217,7 +217,7 @@ The `WHOOK_PLUGINS` constant allows you to give the name of
  you to just install Whook's plugins to get them automatically
  loaded.
 
-[See in context](./src/index.ts#L429-L436)
+[See in context](./src/index.ts#L426-L433)
 
 
 
@@ -227,7 +227,7 @@ Whook uses a built-in `logger` service to allow
  to easily route the application logs for the 
  `common-services` provided `log` service.
 
-[See in context](./src/index.ts#L413-L417)
+[See in context](./src/index.ts#L410-L414)
 
 
 
@@ -252,7 +252,7 @@ Loading the configuration files is done according to the `APP_ENV`
    environment variable. It basically requires a configuration hash
    where the keys are JSON formattable constants.
 
-[See in context](./src/index.ts#L422-L426)
+[See in context](./src/index.ts#L419-L423)
 
 
 
@@ -263,7 +263,7 @@ Whook provides a simple way to load the constants, services
  strategies. It is done by implementing the `knifecycle`
  auto loading interface.
 
-[See in context](./src/services/_autoload.ts#L94-L99)
+[See in context](./src/services/_autoload.ts#L564-L569)
 
 
 
@@ -272,7 +272,7 @@ Whook provides a simple way to load the constants, services
 First of all the autoloader looks for constants in the
  previously loaded `APP_CONFIG` configurations hash.
 
-[See in context](./src/services/_autoload.ts#L171-L174)
+[See in context](./src/services/_autoload.ts#L165-L168)
 
 
 
@@ -282,7 +282,7 @@ We cannot inject the `DEFINITIONS` in the auto loader since
  it is dynamically loaded so doing this during the execution
  with a meoized function.
 
-[See in context](./src/services/_autoload.ts#L142-L146)
+[See in context](./src/services/_autoload.ts#L136-L140)
 
 
 
@@ -312,7 +312,7 @@ The Whook auto-loader allows you to provide the file path
  of a service per its name. It exports a `WhookInitializerMap`
  type to help you ensure yours are valid.
 
-[See in context](./src/services/_autoload.ts#L73-L78)
+[See in context](./src/services/_autoload.ts#L75-L80)
 
 
 
@@ -321,7 +321,7 @@ The Whook auto-loader allows you to provide the file path
 In order to be able to load a service from a given path map
  one can directly specify a path to use for its resolution.
 
-[See in context](./src/services/_autoload.ts#L189-L192)
+[See in context](./src/services/_autoload.ts#L183-L186)
 
 
 
@@ -330,7 +330,7 @@ In order to be able to load a service from a given path map
 Here, we build the handlers map needed by the router by injecting every
  handler required by the API.
 
-[See in context](./src/services/_autoload.ts#L364-L367)
+[See in context](./src/services/_autoload.ts#L348-L351)
 
 
 
@@ -339,7 +339,7 @@ Here, we build the handlers map needed by the router by injecting every
 We inject the `DEFINITIONS` in the `ROUTES_WRAPPERS`
  service so that they can be dynamically applied.
 
-[See in context](./src/services/_autoload.ts#L488-L491)
+[See in context](./src/services/_autoload.ts#L472-L475)
 
 
 
@@ -348,7 +348,7 @@ We inject the `DEFINITIONS` in the `ROUTES_WRAPPERS`
 Finally, we either load the handler/service/wrapper module
  if none of the previous strategies applied.
 
-[See in context](./src/services/_autoload.ts#L183-L186)
+[See in context](./src/services/_autoload.ts#L177-L180)
 
 
 
@@ -360,7 +360,7 @@ Whook auto loader can look for initializers in a list of
  the details needed by the framework (to find services/handlers
  it provides).
 
-[See in context](./src/services/WHOOK_RESOLVED_PLUGINS.ts#L7-L14)
+[See in context](./src/services/WHOOK_RESOLVED_PLUGINS.ts#L10-L17)
 
 
 
@@ -368,7 +368,7 @@ Whook auto loader can look for initializers in a list of
 
 Trying to load services from plugins/project paths.
 
-[See in context](./src/services/_autoload.ts#L203-L205)
+[See in context](./src/services/_autoload.ts#L197-L199)
 
 
 
@@ -376,7 +376,7 @@ Trying to load services from plugins/project paths.
 
 
 
-[See in context](./src/services/_autoload.ts#L258-L260)
+[See in context](./src/services/_autoload.ts#L246-L248)
 
 
 
@@ -503,7 +503,7 @@ It is very opinionated and clearly diverges from the
 Here, the single source of truth is your API
  definition. No documentation, no route.
 
-[See in context](./src/services/httpRouter.ts#L118-L140)
+[See in context](./src/services/httpRouter.ts#L119-L141)
 
 
 
@@ -542,7 +542,7 @@ Also, looking closely to Prepack that
  time costs:
  https://github.com/facebook/prepack/issues/522#issuecomment-300706099
 
-[See in context](./src/libs/validation.ts#L36-L54)
+[See in context](./src/libs/validation.ts#L37-L55)
 
 
 
@@ -554,7 +554,7 @@ Maintain a single place for JSON schema validation
  same reference for the Siso router parameters
  uniqueness checks.
 
-[See in context](./src/services/schemaValidators.ts#L23-L30)
+[See in context](./src/services/schemaValidators.ts#L24-L31)
 
 
 
@@ -580,7 +580,7 @@ there are two kinds of requests:
  be parsed and validated into the
  handler itself.
 
-[See in context](./src/libs/body.ts#L41-L53)
+[See in context](./src/libs/body.ts#L42-L54)
 
 
 
@@ -671,7 +671,7 @@ Whook allows you to run crons locally with the help
 Routes are services that provide a definition and implements
  API routes.
 
-[See in context](./src/routes/getOpenAPI.ts#L41-L44)
+[See in context](./src/routes/getOpenAPI.ts#L44-L47)
 
 
 

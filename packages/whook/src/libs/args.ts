@@ -6,6 +6,7 @@ import {
 import baseParseArgs from 'yargs-parser';
 import { type WhookOpenAPI } from '../types/openapi.js';
 import { ensureResolvedObject } from 'ya-open-api-types';
+import { unwrap } from 'zresult';
 
 export interface WhookRawCommandArgs {
   namedArguments: Record<string, string | string[]>;
@@ -75,10 +76,9 @@ export async function promptArgs(
       let schema = argument.schema;
 
       if ('$ref' in schema) {
-        schema = (await ensureResolvedObject(
-          API,
-          schema.$ref,
-        )) as WhookCommandSchema;
+        schema = unwrap(
+          await ensureResolvedObject(API, schema.$ref),
+        ) as WhookCommandSchema;
       }
 
       if (!('type' in schema)) {

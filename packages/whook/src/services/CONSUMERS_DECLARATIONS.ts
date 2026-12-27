@@ -27,6 +27,7 @@ import {
 } from '../libs/declarations.js';
 import { checkEnvironment } from '../libs/environments.js';
 import { fileURLToPath } from 'node:url';
+import { unwrap } from 'zresult';
 
 export const CONSUMER_DECLARATION_REG_EXP = /^((consume)([A-Z][a-zA-Z0-9]*))$/;
 export const DEFAULT_CONSUMER_DEFINITION_FILTER: WhookConsumerDefinitionFilter =
@@ -144,7 +145,7 @@ async function initConsumersDefinitions({
       const url = fileURL.toString() as `file:///${string}`;
 
       try {
-        const module = await importer(url);
+        const module = unwrap(await importer(url));
 
         if (
           hasConsumer &&

@@ -60,6 +60,7 @@ import {
 } from 'ya-open-api-types';
 import { type ExpressiveJSONSchema } from 'ya-json-schema-types';
 import { type IncomingMessage } from 'node:http';
+import { unwrap } from 'zresult';
 
 interface GCPRequest {
   method: string;
@@ -459,13 +460,15 @@ async function handleForAWSHTTPFunction(
 
     const responseObject =
       operation.responses && operation.responses[response.status]
-        ? await ensureResolvedObject(
-            MAIN_API,
-            operation.responses[response.status] as
-              | OpenAPIResponse<ExpressiveJSONSchema, OpenAPIExtension>
-              | OpenAPIReference<
-                  OpenAPIResponse<ExpressiveJSONSchema, OpenAPIExtension>
-                >,
+        ? unwrap(
+            await ensureResolvedObject(
+              MAIN_API,
+              operation.responses[response.status] as
+                | OpenAPIResponse<ExpressiveJSONSchema, OpenAPIExtension>
+                | OpenAPIReference<
+                    OpenAPIResponse<ExpressiveJSONSchema, OpenAPIExtension>
+                  >,
+            ),
           )
         : undefined;
     const responseSchema =
@@ -473,10 +476,12 @@ async function handleForAWSHTTPFunction(
       responseObject.content &&
       responseObject.content?.[responseContentType] &&
       'schema' in responseObject.content[responseContentType] &&
-      ((await ensureResolvedObject(
-        MAIN_API,
-        responseObject.content?.[responseContentType].schema,
-      )) as ExpressiveJSONSchema);
+      (unwrap(
+        await ensureResolvedObject(
+          MAIN_API,
+          responseObject.content?.[responseContentType].schema,
+        ),
+      ) as ExpressiveJSONSchema);
 
     // Check the stringifyer only when a schema is
     // specified and it is not a binary one

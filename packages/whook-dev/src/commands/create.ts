@@ -36,7 +36,7 @@ import {
 import {
   findConfigServiceType,
   findInitializerServiceTypeNode,
-} from '../lib/typesGuess.js';
+} from '../libs/typesGuess.js';
 import { fileURLToPath } from 'node:url';
 
 const {

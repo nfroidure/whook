@@ -8,6 +8,7 @@ import {
   type WhookResolvedPluginsService,
 } from './WHOOK_RESOLVED_PLUGINS.js';
 import { type WhookHandlerWrapperModule } from '../types/wrappers.js';
+import { ok } from 'zresult';
 
 describe('initWrappersDeclarations', () => {
   const APP_ENV = 'test';
@@ -50,7 +51,7 @@ describe('initWrappersDeclarations', () => {
 
   beforeEach(() => {
     log.mockReset();
-    importer.mockReset().mockResolvedValue(wrapperModule);
+    importer.mockReset().mockResolvedValue(ok(wrapperModule));
     createDirectoryFilesWalker.mockReset().mockImplementation(async function* (
       baseURL: URL,
     ) {
@@ -58,8 +59,8 @@ describe('initWrappersDeclarations', () => {
     });
   });
   test('should work', async () => {
-    importer.mockImplementation(() =>
-      Promise.resolve({
+    importer.mockImplementation(async () =>
+      ok({
         default: (() =>
           undefined) as unknown as WhookHandlerWrapperModule<unknown>['default'],
         definition: {
@@ -242,7 +243,9 @@ describe('initWrappersDeclarations', () => {
       createDirectoryFilesWalker.mockImplementation(async function* (baseURL) {
         yield new URL(`wrappers/${file}`, baseURL);
       });
-      importer.mockResolvedValue({ ...wrapperModule, exampleSchema: schema });
+      importer.mockResolvedValue(
+        ok({ ...wrapperModule, exampleSchema: schema }),
+      );
 
       const declarations = await initWrappersDeclarations(dependencies);
 
@@ -264,7 +267,7 @@ describe('initWrappersDeclarations', () => {
     async (missingExport) => {
       const module = { ...wrapperModule, exampleSchema: schema };
       Reflect.deleteProperty(module, missingExport);
-      importer.mockResolvedValue(module);
+      importer.mockResolvedValue(ok(module));
 
       const declarations = await initWrappersDeclarations(dependencies);
 
@@ -281,14 +284,16 @@ describe('initWrappersDeclarations', () => {
   ])(
     'should register=$registered with environments=$environments',
     async ({ environments, registered }) => {
-      importer.mockResolvedValue({
-        ...wrapperModule,
-        definition: {
-          ...definition,
-          config: { targets: 'all', environments },
-        },
-        exampleSchema: schema,
-      });
+      importer.mockResolvedValue(
+        ok({
+          ...wrapperModule,
+          definition: {
+            ...definition,
+            config: { targets: 'all', environments },
+          },
+          exampleSchema: schema,
+        }),
+      );
 
       const declarations = await initWrappersDeclarations(dependencies);
 
@@ -302,10 +307,12 @@ describe('initWrappersDeclarations', () => {
   test('should accept wrappers without config', async () => {
     const definitionWithoutConfig = { ...definition };
     delete definitionWithoutConfig.config;
-    importer.mockResolvedValue({
-      ...wrapperModule,
-      definition: definitionWithoutConfig,
-    });
+    importer.mockResolvedValue(
+      ok({
+        ...wrapperModule,
+        definition: definitionWithoutConfig,
+      }),
+    );
 
     const declarations = await initWrappersDeclarations(dependencies);
 
@@ -319,7 +326,9 @@ describe('initWrappersDeclarations', () => {
     async (filtered) => {
       const WRAPPER_DEFINITION_FILTER =
         jest.fn<WhookHandlerWrapperDefinitionFilter>(() => filtered);
-      importer.mockResolvedValue({ ...wrapperModule, exampleSchema: schema });
+      importer.mockResolvedValue(
+        ok({ ...wrapperModule, exampleSchema: schema }),
+      );
 
       const declarations = await initWrappersDeclarations({
         ...dependencies,
@@ -337,14 +346,16 @@ describe('initWrappersDeclarations', () => {
   test.each([WHOOK_PLUGINS, [...WHOOK_PLUGINS].reverse()])(
     'should keep wrappers and schemas from the first plugin in %j',
     async (...plugins) => {
-      importer.mockImplementation(async (url) => ({
-        ...wrapperModule,
-        definition: { ...definition, summary: url },
-        exampleSchema: {
-          ...schema,
-          schema: { ...schema.schema, description: url },
-        },
-      }));
+      importer.mockImplementation(async (url) =>
+        ok({
+          ...wrapperModule,
+          definition: { ...definition, summary: url },
+          exampleSchema: {
+            ...schema,
+            schema: { ...schema.schema, description: url },
+          },
+        }),
+      );
 
       const declarations = await initWrappersDeclarations({
         ...dependencies,
@@ -373,15 +384,17 @@ describe('initWrappersDeclarations', () => {
         yield new URL('wrappers/first/wrapExample.ts', baseURL);
         yield new URL('wrappers/second/wrapExample.ts', baseURL);
       });
-      importer.mockImplementation(async (url) => ({
-        ...wrapperModule,
-        definition: identicalContent
-          ? definition
-          : { ...definition, summary: url },
-        exampleSchema: identicalContent
-          ? schema
-          : { ...schema, schema: { ...schema.schema, description: url } },
-      }));
+      importer.mockImplementation(async (url) =>
+        ok({
+          ...wrapperModule,
+          definition: identicalContent
+            ? definition
+            : { ...definition, summary: url },
+          exampleSchema: identicalContent
+            ? schema
+            : { ...schema, schema: { ...schema.schema, description: url } },
+        }),
+      );
 
       const declarations = await initWrappersDeclarations({
         ...dependencies,

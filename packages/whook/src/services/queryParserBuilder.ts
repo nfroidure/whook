@@ -13,6 +13,7 @@ import {
   type OpenAPIParameter,
 } from 'ya-open-api-types';
 import { type WhookOpenAPI } from '../types/openapi.js';
+import { unwrap } from 'zresult';
 
 export const DEFAULT_QUERY_PARSER_OPTIONS = {};
 
@@ -48,16 +49,18 @@ async function initQueryParserBuilder({
       }
 
       const schema = {
-        ...(await ensureResolvedObject(
-          API,
-          'schema' in parameter && typeof parameter.schema === 'object'
-            ? parameter.schema
-            : {},
-        )),
+        ...unwrap(
+          await ensureResolvedObject(
+            API,
+            'schema' in parameter && typeof parameter.schema === 'object'
+              ? parameter.schema
+              : {},
+          ),
+        ),
       };
 
       if ('items' in schema) {
-        schema.items = await ensureResolvedObject(API, schema.items);
+        schema.items = unwrap(await ensureResolvedObject(API, schema.items));
       }
 
       retroCompatibleQueryParameters.push({

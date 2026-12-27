@@ -27,6 +27,7 @@ import {
 } from '../types/declarations.js';
 import { checkEnvironment } from '../libs/environments.js';
 import { fileURLToPath } from 'node:url';
+import { unwrap } from 'zresult';
 
 export const CRON_DECLARATION_REG_EXP = /^((handle)([A-Z][a-zA-Z0-9]*))$/;
 export const DEFAULT_CRON_DEFINITION_FILTER: WhookCronDefinitionFilter = () =>
@@ -141,7 +142,7 @@ async function initCronsDefinitions({
       const url = fileURL.toString() as `file:///${string}`;
 
       try {
-        const module = await importer(url);
+        const module = unwrap(await importer(url));
 
         if (hasCron && cronName && typeof module.default !== 'undefined') {
           const declaration: WhookDeclaration<'handler'> = {

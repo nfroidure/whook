@@ -1,8 +1,11 @@
-import { dirname } from 'node:path';
-import { readdir as _readDir } from 'node:fs/promises';
+import { readFile as _readFile } from 'node:fs/promises';
 import { name, singleton, autoService, location } from 'knifecycle';
 import { YError, printStackTrace } from 'yerror';
 import { type ResolveService, type LogService } from 'common-services';
+import { findPackageJSON as _findPackageJSON } from 'node:module';
+import { type PackageJson } from 'type-fest';
+import { pathToFileURL } from 'node:url';
+import { ok, unwrap } from 'zresult';
 
 /* Architecture Note #2.9.6.1: Plugins resolution
 
@@ -46,7 +49,8 @@ export interface WhookResolvedPluginsConfig {
 export type WhookResolvedPluginsDependencies = WhookResolvedPluginsConfig & {
   MAIN_FILE_URL: WhookURL;
   resolve: ResolveService;
-  readDir: (path: URL) => Promise<string[]>;
+  findPackageJSON: typeof _findPackageJSON;
+  readFile: (path: URL) => Promise<Buffer>;
   log: LogService;
 };
 
@@ -65,18 +69,51 @@ async function initWhookResolvedPlugins({
   MAIN_FILE_URL,
   WHOOK_PLUGINS = WHOOK_DEFAULT_PLUGINS,
   resolve,
-  readDir = _readDir,
+  readFile = _readFile,
+  findPackageJSON = _findPackageJSON,
   log,
 }: WhookResolvedPluginsDependencies): Promise<WhookResolvedPluginsService> {
   const resolvedPlugins: WhookResolvedPluginsService = {};
 
   for (const pluginName of WHOOK_PLUGINS) {
     try {
-      const mainURL =
+      const resolveResult =
         pluginName === WHOOK_PROJECT_PLUGIN_NAME
-          ? MAIN_FILE_URL
+          ? ok(MAIN_FILE_URL)
           : resolve(pluginName);
+      const mainURL = unwrap(resolveResult);
       const types: WhookPluginFolder[] = [];
+      const packageJSONPath = findPackageJSON(mainURL);
+
+      if (!packageJSONPath) {
+        throw new YError('E_NO_PACKAGE_JSON', [pluginName]);
+      }
+
+      const packageJSON = JSON.parse(
+        (await readFile(pathToFileURL(packageJSONPath))).toString(),
+      ) as PackageJson;
+
+      if (
+        packageJSON.exports &&
+        typeof packageJSON.exports === 'object' &&
+        !(packageJSON.exports instanceof Array)
+      ) {
+        for (const folder of WHOOK_FOLDERS) {
+          if (packageJSON.exports[`./${folder}/*.js`]) {
+            types.push(folder);
+          }
+        }
+
+        log(
+          'debug',
+          `➰ - Plugin "${pluginName}" source with "${types.join(', ')}" types.`,
+        );
+      } else {
+        log(
+          'warning',
+          `➰ - Plugin "${pluginName}" has no or bad exports definitions.`,
+        );
+      }
 
       resolvedPlugins[pluginName] = {
         mainURL,
@@ -88,37 +125,6 @@ async function initWhookResolvedPlugins({
       throw YError.wrap(err as Error, 'E_BAD_WHOOK_PLUGIN', [pluginName]);
     }
   }
-
-  await Promise.all(
-    WHOOK_PLUGINS.map(async (pluginName) => {
-      const sourceDirectory = dirname(resolvedPlugins[pluginName].mainURL);
-
-      try {
-        for (const file of await readDir(new URL(sourceDirectory || ''))) {
-          if (WHOOK_FOLDERS.includes(file as WhookPluginFolder)) {
-            resolvedPlugins[pluginName].types.push(file as WhookPluginFolder);
-          }
-        }
-      } catch (err) {
-        log(
-          'error',
-          `🚫 - Plugin directory doesn't exist "${sourceDirectory}".`,
-        );
-        log('debug-stack', printStackTrace(err));
-        throw YError.wrap(err as Error, 'E_BAD_PLUGIN_DIR', [
-          sourceDirectory,
-          resolvedPlugins[pluginName],
-          MAIN_FILE_URL,
-        ]);
-      }
-      log(
-        'debug',
-        `➰ - Plugin "${pluginName}" source path resolved to "${sourceDirectory}" with "${resolvedPlugins[
-          pluginName
-        ].types.join(', ')}" types.`,
-      );
-    }),
-  );
 
   return resolvedPlugins;
 }

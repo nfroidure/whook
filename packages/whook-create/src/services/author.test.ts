@@ -2,8 +2,8 @@
 import { describe, test, beforeEach, jest, expect } from '@jest/globals';
 import * as _inquirer from '@inquirer/prompts';
 import initAuthor from './author.js';
-import { YError } from 'yerror';
 import { type LogService, type LockService } from 'common-services';
+import { ok } from 'zresult';
 
 describe('initAuthor', () => {
   const exec = jest.fn() as any;
@@ -31,10 +31,10 @@ describe('initAuthor', () => {
       (_: unknown, cb: (err: Error | null, data?: string) => undefined) =>
         cb(null, 'wayne@warner.com'),
     );
-    lock.take.mockResolvedValueOnce(undefined);
+    lock.take.mockResolvedValueOnce(ok(undefined));
     inquirer.input.mockResolvedValueOnce('Wayne Campbell');
     inquirer.input.mockResolvedValueOnce('wayne@warner.com');
-    lock.release.mockResolvedValueOnce(undefined);
+    lock.release.mockResolvedValueOnce(ok(undefined));
 
     const author = await initAuthor({
       inquirer: inquirer as unknown as typeof _inquirer,
@@ -62,10 +62,10 @@ describe('initAuthor', () => {
       (_: unknown, cb: (err: Error | null, data?: string) => undefined) =>
         cb(new Error('E_GIT_ERROR')),
     );
-    lock.take.mockResolvedValueOnce(undefined);
+    lock.take.mockResolvedValueOnce(ok(undefined));
     inquirer.input.mockResolvedValueOnce('Wayne Campbell');
     inquirer.input.mockResolvedValueOnce('wayne@warner.com');
-    lock.release.mockResolvedValueOnce(undefined);
+    lock.release.mockResolvedValueOnce(ok(undefined));
 
     const author = await initAuthor({
       inquirer: inquirer as unknown as typeof _inquirer,
@@ -93,9 +93,9 @@ describe('initAuthor', () => {
       (_: unknown, cb: (err: Error | null, data?: string) => undefined) =>
         cb(null, 'wayne@warner.com'),
     );
-    lock.take.mockResolvedValueOnce(undefined);
+    lock.take.mockResolvedValueOnce(ok(undefined));
     inquirer.input.mockRejectedValueOnce(new Error('E_PROMPT_ERROR'));
-    lock.release.mockResolvedValueOnce(undefined);
+    lock.release.mockResolvedValueOnce(ok(undefined));
 
     try {
       await initAuthor({
@@ -106,14 +106,51 @@ describe('initAuthor', () => {
       });
     } catch (err) {
       expect({
-        errorCode: (err as YError).code,
-        errorDebug: (err as YError).debug,
+        err,
         inquirerPromptCalls: inquirer.input.mock.calls,
         lockTakeCalls: lock.take.mock.calls,
         lockReleaseCalls: lock.release.mock.calls,
         execCalls: exec.mock.calls,
         logCalls: log.mock.calls.filter(([type]) => !type.endsWith('stack')),
-      }).toMatchSnapshot();
+      }).toMatchInlineSnapshot(`
+       {
+         "err": [Error: E_PROMPT_ERROR],
+         "execCalls": [
+           [
+             "git config --get user.name",
+             [Function],
+           ],
+           [
+             "git config --get user.email",
+             [Function],
+           ],
+         ],
+         "inquirerPromptCalls": [
+           [
+             {
+               "default": "Wayne Campbell",
+               "message": "What's your name?",
+             },
+           ],
+         ],
+         "lockReleaseCalls": [
+           [
+             "cli:input",
+           ],
+         ],
+         "lockTakeCalls": [
+           [
+             "cli:input",
+           ],
+         ],
+         "logCalls": [
+           [
+             "debug",
+             "✍️ - Initializing author...",
+           ],
+         ],
+       }
+      `);
     }
   });
 });

@@ -1,10 +1,10 @@
-import {
-  initResolve,
-  type LogService,
+import initResolve, {
   type ResolveService,
-} from 'common-services';
+} from 'common-services/services/resolve.js';
+import { type LogService } from 'common-services/services/log.js';
 import { name, autoService, singleton, location } from 'knifecycle';
 import { type WhookURL } from '@whook/whook';
+import { map } from 'zresult';
 
 export interface WatchResolveDependencies {
   MAIN_FILE_URL: WhookURL;
@@ -19,11 +19,13 @@ async function initWatchResolve({
 }: WatchResolveDependencies): Promise<ResolveService> {
   const baseResolve = await initResolve({ MAIN_FILE_URL, log });
 
-  return function resolve(...args: Parameters<typeof baseResolve>): string {
-    return (
-      baseResolve(...args) +
-      (RESTARTS_COUNTER ? '?restartsCounter=' + RESTARTS_COUNTER : '')
-    );
+  return function watchResolve(...args: Parameters<typeof baseResolve>) {
+    return map(baseResolve(...args), (result) => {
+      return (
+        result +
+        (RESTARTS_COUNTER ? '?restartsCounter=' + RESTARTS_COUNTER : '')
+      );
+    });
   };
 }
 

@@ -21,6 +21,7 @@ import {
   type WhookRequestBodySpec,
   type WhookResponseBodySpec,
 } from './body.js';
+import { unwrap } from 'zresult';
 
 export async function extractConsumableMediaTypes(
   API: WhookOpenAPI,
@@ -30,7 +31,9 @@ export async function extractConsumableMediaTypes(
     return [];
   }
 
-  const requestBody = await ensureResolvedObject(API, operation.requestBody);
+  const requestBody = unwrap(
+    await ensureResolvedObject(API, operation.requestBody),
+  );
 
   if (!('content' in requestBody && requestBody.content)) {
     return [];
@@ -58,7 +61,7 @@ export async function extractProduceableMediaTypes(
       continue;
     }
 
-    const resolvedResponse = await ensureResolvedObject(API, response);
+    const resolvedResponse = unwrap(await ensureResolvedObject(API, response));
 
     if (!('content' in resolvedResponse && resolvedResponse.content)) {
       continue;

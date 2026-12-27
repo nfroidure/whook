@@ -48,11 +48,10 @@ export async function prepareBuildEnvironment<T extends Knifecycle>(
     constant('INITIALIZER_PATH_MAP', {
       ...DEFAULT_BUILD_INITIALIZER_PATH_MAP,
       // MY_SERVICE: '@my/service_module_name/a_file.js',
-      jwtToken: 'jwt-service/dist/index.js',
-      errorHandler: '@whook/cors/dist/services/errorHandler.js',
+      errorHandler: '@whook/cors/services/errorHandler.js',
       SECURITY_DEFINITIONS: './services/SECURITY_DEFINITIONS.js',
       // To enable schema validators build
-      // schemaValidators: '@whook/whook/dist/services/builtSchemaValidators.js',
+      // schemaValidators: '@whook/whook/services/builtSchemaValidators.js',
     }),
   );
 

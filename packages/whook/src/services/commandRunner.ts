@@ -24,6 +24,7 @@ import {
   type ExpressiveJSONSchema,
 } from 'ya-json-schema-types';
 import { type WhookMainDefinition } from './MAIN_HANDLER.js';
+import { unwrap } from 'zresult';
 
 export interface WhookCommandRunnerEnv {
   CI?: string;
@@ -80,10 +81,9 @@ async function initCommandRunner({
       };
 
       for (const argument of MAIN_DEFINITION.arguments) {
-        const resolvedSchema = (await ensureResolvedObject(
-          API,
-          argument.schema,
-        )) as ExpressiveJSONSchema;
+        const resolvedSchema = unwrap(
+          await ensureResolvedObject(API, argument.schema),
+        ) as ExpressiveJSONSchema;
 
         if (typeof args.namedArguments[argument.name] === 'undefined') {
           if (argument.required) {

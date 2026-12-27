@@ -18,7 +18,8 @@ import { type WhookOAuth2AccessTokenService } from './oAuth2ImplicitGranter.js';
 import { checkGrants, toUsableClientId } from '../libs/clients.js';
 import { refreshTokenRequestBodySchema } from '../routes/schemas.js';
 
-export const REFRESH_TOKEN_GRANT_TYPE = refreshTokenRequestBodySchema.schema.properties.grant_type.const;
+export const REFRESH_TOKEN_GRANT_TYPE =
+  refreshTokenRequestBodySchema.schema.properties.grant_type.const;
 
 /**
  * A type allowing to override the refresh token type

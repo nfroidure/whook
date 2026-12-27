@@ -34,7 +34,7 @@ describe('Compiler', () => {
       logCalls: log.mock.calls,
     }).toMatchInlineSnapshot(`
      {
-       "contentsLength": 988099,
+       "contentsLength": 1178202,
        "extension": ".mjs",
        "logCalls": [
          [

@@ -15,22 +15,16 @@ import {
 import { runProcess, prepareProcess } from './process.js';
 import axios from 'axios';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'module';
 import { type Knifecycle } from 'knifecycle';
 import { type JWTService } from 'jwt-service';
-import { type Logger } from 'common-services';
+import { ResolveService, type Logger } from 'common-services';
 import { type WhookAuthenticationData } from '@whook/authorization';
 import { join as joinPaths } from 'node:path';
+import { ok } from 'zresult';
 
 const _packageJSON = JSON.parse(readFileSync('package.json').toString());
 
 describe('runProcess', () => {
-  // TODO: Use import.meta.resolve when Jest will support it
-  // See https://github.com/jestjs/jest/issues/14923
-  const require = createRequire(
-    joinPaths(process.cwd(), 'src', 'services', 'API.test.ts'),
-  );
-
   const logger = {
     output: jest.fn(),
     error: jest.fn(),
@@ -65,7 +59,9 @@ describe('runProcess', () => {
     $.register(constant('time', time));
     $.register(constant('logger', logger as Logger));
     $.register(
-      constant('resolve', (path: string) => 'file://' + require.resolve(path)),
+      constant<ResolveService>('resolve', (path: string) =>
+        ok(import.meta.resolve(path)),
+      ),
     );
 
     return $;
@@ -141,6 +137,9 @@ describe('runProcess', () => {
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"/project/src/services/DEFAULT_MECHANISM.ts"})",
+         ],
+         [
+           "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"/project/src/services/DELAY_OPTIONS.ts"})",
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"/project/src/services/DEV_ACCESS_TOKEN.ts"})",
@@ -284,6 +283,9 @@ describe('runProcess', () => {
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/dist/services/DEFAULT_MECHANISM.js"})",
          ],
          [
+           "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/dist/services/DELAY_OPTIONS.js"})",
+         ],
+         [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/dist/services/DEV_ACCESS_TOKEN.js"})",
          ],
          [
@@ -417,6 +419,9 @@ describe('runProcess', () => {
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-authorization/dist/services/DEFAULT_MECHANISM.js"})",
+         ],
+         [
+           "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-authorization/dist/services/DELAY_OPTIONS.js"})",
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-authorization/dist/services/DEV_ACCESS_TOKEN.js"})",
@@ -554,6 +559,9 @@ describe('runProcess', () => {
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-cors/dist/services/DEFAULT_MECHANISM.js"})",
          ],
          [
+           "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-cors/dist/services/DELAY_OPTIONS.js"})",
+         ],
+         [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-cors/dist/services/DEV_ACCESS_TOKEN.js"})",
          ],
          [
@@ -687,6 +695,9 @@ describe('runProcess', () => {
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-dev/dist/services/DEFAULT_MECHANISM.js"})",
+         ],
+         [
+           "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-dev/dist/services/DELAY_OPTIONS.js"})",
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-dev/dist/services/DEV_ACCESS_TOKEN.js"})",
@@ -825,6 +836,9 @@ describe('runProcess', () => {
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-otel/dist/services/DEFAULT_MECHANISM.js"})",
+         ],
+         [
+           "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-otel/dist/services/DELAY_OPTIONS.js"})",
          ],
          [
            "[no_stack_trace]: error is serializable ({"errno":-2,"code":"ENOENT","syscall":"access","path":"file:///projects/whook/packages/whook-otel/dist/services/DEV_ACCESS_TOKEN.js"})",
@@ -1532,19 +1546,19 @@ describe('runProcess', () => {
            "⚠️ - Skipping declaration (type: "route", name: "getOpenAPI", kept: "file:///project/src/routes/getOpenAPI.ts", skipped: "file:///projects/whook/dist/routes/getOpenAPI.js") per pluggins ordering.",
          ],
          [
-           "✅ - Module path of "CRONS_HANDLERS" found at "@whook/otel/dist/services/CRONS_HANDLERS.js".",
+           "✅ - Module path of "CRONS_HANDLERS" found at "@whook/otel/services/CRONS_HANDLERS.js".",
          ],
          [
-           "✅ - Module path of "CRONS_WRAPPERS" found at "@whook/whook/dist/services/CRONS_WRAPPERS.js".",
+           "✅ - Module path of "CRONS_WRAPPERS" found at "@whook/whook/services/CRONS_WRAPPERS.js".",
          ],
          [
            "✅ - Module path of "MECHANISMS" found at "file:///project/src/services/MECHANISMS.ts".",
          ],
          [
-           "✅ - Module path of "ROUTES_HANDLERS" found at "@whook/otel/dist/services/ROUTES_HANDLERS.js".",
+           "✅ - Module path of "ROUTES_HANDLERS" found at "@whook/otel/services/ROUTES_HANDLERS.js".",
          ],
          [
-           "✅ - Module path of "ROUTES_WRAPPERS" found at "@whook/whook/dist/services/ROUTES_WRAPPERS.js".",
+           "✅ - Module path of "ROUTES_WRAPPERS" found at "@whook/whook/services/ROUTES_WRAPPERS.js".",
          ],
          [
            "✅ - Module path of "ROUTE_DEFINITION_FILTER" found at "file:///project/src/services/ROUTE_DEFINITION_FILTER.ts".",
@@ -1565,7 +1579,7 @@ describe('runProcess', () => {
            "✅ - Module path of "getParameters" found at "file:///project/src/routes/getParameters.ts".",
          ],
          [
-           "✅ - Module path of "getPing" found at "@whook/whook/dist/routes/getPing.js".",
+           "✅ - Module path of "getPing" found at "@whook/whook/routes/getPing.js".",
          ],
          [
            "✅ - Module path of "getTime" found at "file:///project/src/routes/getTime.ts".",
@@ -1577,7 +1591,7 @@ describe('runProcess', () => {
            "✅ - Module path of "jwtToken" found at "file:///project/src/services/jwtToken.ts".",
          ],
          [
-           "✅ - Module path of "optionsWithCORS" found at "@whook/cors/dist/routes/optionsWithCORS.js".",
+           "✅ - Module path of "optionsWithCORS" found at "@whook/cors/routes/optionsWithCORS.js".",
          ],
          [
            "✅ - Module path of "postCronRun" found at "file:///project/src/routes/postCronRun.ts".",
@@ -1589,37 +1603,37 @@ describe('runProcess', () => {
            "✅ - Module path of "putEchoedStream" found at "file:///project/src/routes/putEchoedStream.ts".",
          ],
          [
-           "✅ - Module path of "wrapCronHandlerForDebug" found at "@whook/dev/dist/wrappers/wrapCronHandlerForDebug.js".",
+           "✅ - Module path of "wrapCronHandlerForDebug" found at "@whook/dev/wrappers/wrapCronHandlerForDebug.js".",
          ],
          [
-           "✅ - Module path of "wrapRouteHandlerForDebug" found at "@whook/dev/dist/wrappers/wrapRouteHandlerForDebug.js".",
+           "✅ - Module path of "wrapRouteHandlerForDebug" found at "@whook/dev/wrappers/wrapRouteHandlerForDebug.js".",
          ],
          [
-           "✅ - Module path of "wrapRouteHandlerWithAuthorization" found at "@whook/authorization/dist/wrappers/wrapRouteHandlerWithAuthorization.js".",
+           "✅ - Module path of "wrapRouteHandlerWithAuthorization" found at "@whook/authorization/wrappers/wrapRouteHandlerWithAuthorization.js".",
          ],
          [
-           "✅ - Module path of "wrapRouteHandlerWithCORS" found at "@whook/cors/dist/wrappers/wrapRouteHandlerWithCORS.js".",
+           "✅ - Module path of "wrapRouteHandlerWithCORS" found at "@whook/cors/wrappers/wrapRouteHandlerWithCORS.js".",
          ],
          [
            "❤️ - Initializing the APM service.",
          ],
          [
-           "➰ - Plugin "@whook/authorization" source path resolved to "file:///projects/whook/packages/whook-authorization/dist" with "wrappers" types.",
+           "➰ - Plugin "@whook/authorization" source with "wrappers" types.",
          ],
          [
-           "➰ - Plugin "@whook/cors" source path resolved to "file:///projects/whook/packages/whook-cors/dist" with "routes, services, wrappers" types.",
+           "➰ - Plugin "@whook/cors" source with "routes, services, wrappers" types.",
          ],
          [
-           "➰ - Plugin "@whook/dev" source path resolved to "file:///projects/whook/packages/whook-dev/dist" with "commands, services, wrappers" types.",
+           "➰ - Plugin "@whook/dev" source with "services, wrappers, commands" types.",
          ],
          [
-           "➰ - Plugin "@whook/otel" source path resolved to "file:///projects/whook/packages/whook-otel/dist" with "services, wrappers" types.",
+           "➰ - Plugin "@whook/otel" source with "services, wrappers" types.",
          ],
          [
-           "➰ - Plugin "@whook/whook" source path resolved to "file:///projects/whook/dist" with "commands, routes, services" types.",
+           "➰ - Plugin "@whook/whook" source with "routes, services, commands" types.",
          ],
          [
-           "➰ - Plugin "__project__" source path resolved to "file:///project/src" with "commands, crons, routes, services" types.",
+           "➰ - Plugin "__project__" source with "routes, services, commands, crons" types.",
          ],
          [
            "🈁 - Gathering the project commands modules.",
@@ -1881,6 +1895,24 @@ describe('runProcess', () => {
          ],
          [
            "🍀 - Trying to find "DEFAULT_MECHANISM" module path in "__project__".",
+         ],
+         [
+           "🍀 - Trying to find "DELAY_OPTIONS" module path in "@whook/authorization".",
+         ],
+         [
+           "🍀 - Trying to find "DELAY_OPTIONS" module path in "@whook/cors".",
+         ],
+         [
+           "🍀 - Trying to find "DELAY_OPTIONS" module path in "@whook/dev".",
+         ],
+         [
+           "🍀 - Trying to find "DELAY_OPTIONS" module path in "@whook/otel".",
+         ],
+         [
+           "🍀 - Trying to find "DELAY_OPTIONS" module path in "@whook/whook".",
+         ],
+         [
+           "🍀 - Trying to find "DELAY_OPTIONS" module path in "__project__".",
          ],
          [
            "🍀 - Trying to find "DEV_ACCESS_TOKEN" module path in "@whook/authorization".",
@@ -2582,19 +2614,19 @@ describe('runProcess', () => {
            "💱 - HTTP Transaction initialized.",
          ],
          [
-           "💿 - Loading "CRONS_HANDLERS" initializer from "@whook/otel/dist/services/CRONS_HANDLERS.js".",
+           "💿 - Loading "CRONS_HANDLERS" initializer from "@whook/otel/services/CRONS_HANDLERS.js".",
          ],
          [
-           "💿 - Loading "CRONS_WRAPPERS" initializer from "@whook/whook/dist/services/CRONS_WRAPPERS.js".",
+           "💿 - Loading "CRONS_WRAPPERS" initializer from "@whook/whook/services/CRONS_WRAPPERS.js".",
          ],
          [
            "💿 - Loading "MECHANISMS" initializer from "file:///project/src/services/MECHANISMS.ts".",
          ],
          [
-           "💿 - Loading "ROUTES_HANDLERS" initializer from "@whook/otel/dist/services/ROUTES_HANDLERS.js".",
+           "💿 - Loading "ROUTES_HANDLERS" initializer from "@whook/otel/services/ROUTES_HANDLERS.js".",
          ],
          [
-           "💿 - Loading "ROUTES_WRAPPERS" initializer from "@whook/whook/dist/services/ROUTES_WRAPPERS.js".",
+           "💿 - Loading "ROUTES_WRAPPERS" initializer from "@whook/whook/services/ROUTES_WRAPPERS.js".",
          ],
          [
            "💿 - Loading "ROUTE_DEFINITION_FILTER" initializer from "file:///project/src/services/ROUTE_DEFINITION_FILTER.ts".",
@@ -2615,7 +2647,7 @@ describe('runProcess', () => {
            "💿 - Loading "getParameters" initializer from "file:///project/src/routes/getParameters.ts".",
          ],
          [
-           "💿 - Loading "getPing" initializer from "@whook/whook/dist/routes/getPing.js".",
+           "💿 - Loading "getPing" initializer from "@whook/whook/routes/getPing.js".",
          ],
          [
            "💿 - Loading "getTime" initializer from "file:///project/src/routes/getTime.ts".",
@@ -2627,7 +2659,7 @@ describe('runProcess', () => {
            "💿 - Loading "jwtToken" initializer from "file:///project/src/services/jwtToken.ts".",
          ],
          [
-           "💿 - Loading "optionsWithCORS" initializer from "@whook/cors/dist/routes/optionsWithCORS.js".",
+           "💿 - Loading "optionsWithCORS" initializer from "@whook/cors/routes/optionsWithCORS.js".",
          ],
          [
            "💿 - Loading "postCronRun" initializer from "file:///project/src/routes/postCronRun.ts".",
@@ -2639,31 +2671,31 @@ describe('runProcess', () => {
            "💿 - Loading "putEchoedStream" initializer from "file:///project/src/routes/putEchoedStream.ts".",
          ],
          [
-           "💿 - Loading "wrapCronHandlerForDebug" initializer from "@whook/dev/dist/wrappers/wrapCronHandlerForDebug.js".",
+           "💿 - Loading "wrapCronHandlerForDebug" initializer from "@whook/dev/wrappers/wrapCronHandlerForDebug.js".",
          ],
          [
-           "💿 - Loading "wrapRouteHandlerForDebug" initializer from "@whook/dev/dist/wrappers/wrapRouteHandlerForDebug.js".",
+           "💿 - Loading "wrapRouteHandlerForDebug" initializer from "@whook/dev/wrappers/wrapRouteHandlerForDebug.js".",
          ],
          [
-           "💿 - Loading "wrapRouteHandlerWithAuthorization" initializer from "@whook/authorization/dist/wrappers/wrapRouteHandlerWithAuthorization.js".",
+           "💿 - Loading "wrapRouteHandlerWithAuthorization" initializer from "@whook/authorization/wrappers/wrapRouteHandlerWithAuthorization.js".",
          ],
          [
-           "💿 - Loading "wrapRouteHandlerWithCORS" initializer from "@whook/cors/dist/wrappers/wrapRouteHandlerWithCORS.js".",
+           "💿 - Loading "wrapRouteHandlerWithCORS" initializer from "@whook/cors/wrappers/wrapRouteHandlerWithCORS.js".",
          ],
          [
-           "💿 - Service "CRONS_HANDLERS" found in "@whook/otel/dist/services/CRONS_HANDLERS.js".",
+           "💿 - Service "CRONS_HANDLERS" found in "@whook/otel/services/CRONS_HANDLERS.js".",
          ],
          [
-           "💿 - Service "CRONS_WRAPPERS" found in "@whook/whook/dist/services/CRONS_WRAPPERS.js".",
+           "💿 - Service "CRONS_WRAPPERS" found in "@whook/whook/services/CRONS_WRAPPERS.js".",
          ],
          [
            "💿 - Service "MECHANISMS" found in "file:///project/src/services/MECHANISMS.ts".",
          ],
          [
-           "💿 - Service "ROUTES_HANDLERS" found in "@whook/otel/dist/services/ROUTES_HANDLERS.js".",
+           "💿 - Service "ROUTES_HANDLERS" found in "@whook/otel/services/ROUTES_HANDLERS.js".",
          ],
          [
-           "💿 - Service "ROUTES_WRAPPERS" found in "@whook/whook/dist/services/ROUTES_WRAPPERS.js".",
+           "💿 - Service "ROUTES_WRAPPERS" found in "@whook/whook/services/ROUTES_WRAPPERS.js".",
          ],
          [
            "💿 - Service "ROUTE_DEFINITION_FILTER" found in "file:///project/src/services/ROUTE_DEFINITION_FILTER.ts".",
@@ -2684,7 +2716,7 @@ describe('runProcess', () => {
            "💿 - Service "getParameters" found in "file:///project/src/routes/getParameters.ts".",
          ],
          [
-           "💿 - Service "getPing" found in "@whook/whook/dist/routes/getPing.js".",
+           "💿 - Service "getPing" found in "@whook/whook/routes/getPing.js".",
          ],
          [
            "💿 - Service "getTime" found in "file:///project/src/routes/getTime.ts".",
@@ -2696,7 +2728,7 @@ describe('runProcess', () => {
            "💿 - Service "jwtToken" found in "file:///project/src/services/jwtToken.ts".",
          ],
          [
-           "💿 - Service "optionsWithCORS" found in "@whook/cors/dist/routes/optionsWithCORS.js".",
+           "💿 - Service "optionsWithCORS" found in "@whook/cors/routes/optionsWithCORS.js".",
          ],
          [
            "💿 - Service "postCronRun" found in "file:///project/src/routes/postCronRun.ts".",
@@ -2708,16 +2740,16 @@ describe('runProcess', () => {
            "💿 - Service "putEchoedStream" found in "file:///project/src/routes/putEchoedStream.ts".",
          ],
          [
-           "💿 - Service "wrapCronHandlerForDebug" found in "@whook/dev/dist/wrappers/wrapCronHandlerForDebug.js".",
+           "💿 - Service "wrapCronHandlerForDebug" found in "@whook/dev/wrappers/wrapCronHandlerForDebug.js".",
          ],
          [
-           "💿 - Service "wrapRouteHandlerForDebug" found in "@whook/dev/dist/wrappers/wrapRouteHandlerForDebug.js".",
+           "💿 - Service "wrapRouteHandlerForDebug" found in "@whook/dev/wrappers/wrapRouteHandlerForDebug.js".",
          ],
          [
-           "💿 - Service "wrapRouteHandlerWithAuthorization" found in "@whook/authorization/dist/wrappers/wrapRouteHandlerWithAuthorization.js".",
+           "💿 - Service "wrapRouteHandlerWithAuthorization" found in "@whook/authorization/wrappers/wrapRouteHandlerWithAuthorization.js".",
          ],
          [
-           "💿 - Service "wrapRouteHandlerWithCORS" found in "@whook/cors/dist/wrappers/wrapRouteHandlerWithCORS.js".",
+           "💿 - Service "wrapRouteHandlerWithCORS" found in "@whook/cors/wrappers/wrapRouteHandlerWithCORS.js".",
          ],
          [
            "📇 - Process service initialized.",
@@ -2873,6 +2905,9 @@ describe('runProcess', () => {
            "🚫 - File doesn't exist at "file:///project/src/services/DEFAULT_MECHANISM.ts".",
          ],
          [
+           "🚫 - File doesn't exist at "file:///project/src/services/DELAY_OPTIONS.ts".",
+         ],
+         [
            "🚫 - File doesn't exist at "file:///project/src/services/DEV_ACCESS_TOKEN.ts".",
          ],
          [
@@ -3014,6 +3049,9 @@ describe('runProcess', () => {
            "🚫 - File doesn't exist at "file:///projects/whook/dist/services/DEFAULT_MECHANISM.js".",
          ],
          [
+           "🚫 - File doesn't exist at "file:///projects/whook/dist/services/DELAY_OPTIONS.js".",
+         ],
+         [
            "🚫 - File doesn't exist at "file:///projects/whook/dist/services/DEV_ACCESS_TOKEN.js".",
          ],
          [
@@ -3147,6 +3185,9 @@ describe('runProcess', () => {
          ],
          [
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-authorization/dist/services/DEFAULT_MECHANISM.js".",
+         ],
+         [
+           "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-authorization/dist/services/DELAY_OPTIONS.js".",
          ],
          [
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-authorization/dist/services/DEV_ACCESS_TOKEN.js".",
@@ -3284,6 +3325,9 @@ describe('runProcess', () => {
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-cors/dist/services/DEFAULT_MECHANISM.js".",
          ],
          [
+           "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-cors/dist/services/DELAY_OPTIONS.js".",
+         ],
+         [
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-cors/dist/services/DEV_ACCESS_TOKEN.js".",
          ],
          [
@@ -3417,6 +3461,9 @@ describe('runProcess', () => {
          ],
          [
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-dev/dist/services/DEFAULT_MECHANISM.js".",
+         ],
+         [
+           "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-dev/dist/services/DELAY_OPTIONS.js".",
          ],
          [
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-dev/dist/services/DEV_ACCESS_TOKEN.js".",
@@ -3557,6 +3604,9 @@ describe('runProcess', () => {
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-otel/dist/services/DEFAULT_MECHANISM.js".",
          ],
          [
+           "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-otel/dist/services/DELAY_OPTIONS.js".",
+         ],
+         [
            "🚫 - File doesn't exist at "file:///projects/whook/packages/whook-otel/dist/services/DEV_ACCESS_TOKEN.js".",
          ],
          [
@@ -3695,6 +3745,9 @@ describe('runProcess', () => {
            "🚫 - Module path of "DEFAULT_MECHANISM" not found.",
          ],
          [
+           "🚫 - Module path of "DELAY_OPTIONS" not found.",
+         ],
+         [
            "🚫 - Module path of "DEV_ACCESS_TOKEN" not found.",
          ],
          [
@@ -3755,34 +3808,34 @@ describe('runProcess', () => {
            "🚫 - Module path of "uniqueId" not found.",
          ],
          [
-           "🛂 - Dynamic import of "@whook/authorization/dist/wrappers/wrapRouteHandlerWithAuthorization.js".",
+           "🛂 - Dynamic import of "@whook/authorization/wrappers/wrapRouteHandlerWithAuthorization.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/cors/dist/routes/optionsWithCORS.js".",
+           "🛂 - Dynamic import of "@whook/cors/routes/optionsWithCORS.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/cors/dist/wrappers/wrapRouteHandlerWithCORS.js".",
+           "🛂 - Dynamic import of "@whook/cors/wrappers/wrapRouteHandlerWithCORS.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/dev/dist/wrappers/wrapCronHandlerForDebug.js".",
+           "🛂 - Dynamic import of "@whook/dev/wrappers/wrapCronHandlerForDebug.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/dev/dist/wrappers/wrapRouteHandlerForDebug.js".",
+           "🛂 - Dynamic import of "@whook/dev/wrappers/wrapRouteHandlerForDebug.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/otel/dist/services/CRONS_HANDLERS.js".",
+           "🛂 - Dynamic import of "@whook/otel/services/CRONS_HANDLERS.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/otel/dist/services/ROUTES_HANDLERS.js".",
+           "🛂 - Dynamic import of "@whook/otel/services/ROUTES_HANDLERS.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/whook/dist/routes/getPing.js".",
+           "🛂 - Dynamic import of "@whook/whook/routes/getPing.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/whook/dist/services/CRONS_WRAPPERS.js".",
+           "🛂 - Dynamic import of "@whook/whook/services/CRONS_WRAPPERS.js".",
          ],
          [
-           "🛂 - Dynamic import of "@whook/whook/dist/services/ROUTES_WRAPPERS.js".",
+           "🛂 - Dynamic import of "@whook/whook/services/ROUTES_WRAPPERS.js".",
          ],
          [
            "🛂 - Dynamic import of "file:///project/src/commands/createSecretKey.ts".",

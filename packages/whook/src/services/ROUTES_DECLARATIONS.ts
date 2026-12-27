@@ -28,6 +28,7 @@ import {
   DEFAULT_DECLARATIONS_OPTIONS,
 } from '../types/declarations.js';
 import { checkEnvironment } from '../libs/environments.js';
+import { unwrap } from 'zresult';
 
 export const ROUTE_DECLARATION_REG_EXP =
   /^((head|get|put|post|delete|options)[A-Z][a-zA-Z0-9]+)$/;
@@ -162,7 +163,7 @@ async function initRoutesDeclarations({
       const url = fileURL.toString() as `file:///${string}`;
 
       try {
-        const module = await importer(url.toString());
+        const module = unwrap(await importer(url.toString()));
 
         if (hasRoute && routeName && typeof module.default !== 'undefined') {
           const declaration: WhookDeclaration<'handler'> = {

@@ -12,6 +12,7 @@ import {
   type DelayService,
 } from 'common-services';
 import { type WhookResponse } from '../types/http.js';
+import { ok } from 'zresult';
 
 function streamifyBody(response: WhookResponse): WhookResponse {
   return response
@@ -88,7 +89,7 @@ describe('initHTTPTransaction', () => {
       time.mockReturnValue(new Date('2012-01-15T00:00:00.000Z').getTime());
       uniqueId.mockReturnValue('[id]');
       delay.create.mockReturnValueOnce(new Promise(() => undefined));
-      delay.clear.mockResolvedValue('cancel');
+      delay.clear.mockReturnValueOnce(ok(undefined));
 
       const httpTransaction = await initHTTPTransaction({
         obfuscator,
@@ -185,7 +186,7 @@ describe('initHTTPTransaction', () => {
       time.mockReturnValue(new Date('2012-01-15T00:00:00.000Z').getTime());
       uniqueId.mockReturnValue('[id]');
       delay.create.mockResolvedValueOnce('timeout');
-      delay.clear.mockResolvedValueOnce('timeout');
+      delay.clear.mockReturnValueOnce(ok(undefined));
 
       let request;
 
@@ -262,7 +263,7 @@ describe('initHTTPTransaction', () => {
       time.mockReturnValue(new Date('2012-01-15T00:00:00.000Z').getTime());
       uniqueId.mockReturnValue('[id]');
       delay.create.mockReturnValueOnce(new Promise(() => 'cancel'));
-      delay.clear.mockResolvedValue('cancel');
+      delay.clear.mockReturnValueOnce(ok(undefined));
 
       try {
         const httpTransaction = await initHTTPTransaction({

@@ -27,6 +27,7 @@ import {
   type JSONSchema,
 } from 'ya-json-schema-types';
 import { type AppEnvVars, type NodeEnv } from 'application-services';
+import { type JsonValue, type JsonObject } from 'type-fest';
 import {
   type OpenAPIExtension,
   type OpenAPIPath,
@@ -37,7 +38,8 @@ import {
   ensureResolvedObject,
 } from 'ya-open-api-types';
 import { YError, printStackTrace } from 'yerror';
-import { bundle, dereference } from '@apidevtools/json-schema-ref-parser';
+import { unwrap } from 'zresult';
+import { cleanup, dereference } from 'ya-json-schema-lib';
 
 const PARAMETERS_LOCATION: Record<
   OpenAPIParameter<unknown, OpenAPIExtension>['in'],
@@ -198,7 +200,7 @@ async function initMCPHandler({
 
     for (const statusCode of Object.keys(operation.responses || {})) {
       const maybeResponse = operation.responses?.[statusCode];
-      const response = await ensureResolvedObject(API, maybeResponse);
+      const response = unwrap(await ensureResolvedObject(API, maybeResponse));
 
       if (!response || !('content' in response) || !response.content) {
         continue;
@@ -223,12 +225,12 @@ async function initMCPHandler({
     }
 
     const parameters = await Promise.all(
-      (operation.parameters || []).map((parameter) =>
-        ensureResolvedObject(API, parameter),
+      (operation.parameters || []).map(async (parameter) =>
+        unwrap(await ensureResolvedObject(API, parameter)),
       ),
     );
     const requestBody = operation.requestBody
-      ? await ensureResolvedObject(API, operation.requestBody)
+      ? unwrap(await ensureResolvedObject(API, operation.requestBody))
       : undefined;
     const bodySchema = requestBody
       ? requestBody.content?.['application/json']?.schema || {
@@ -315,15 +317,17 @@ async function initMCPHandler({
       inputSchema,
       outputSchema,
     };
-    const cleanedOpenAPI = await cleanupOpenAPI({
-      ...API,
-      paths: {
-        [path]: {
-          parameters: API?.paths?.[path]?.parameters || [],
-          [method]: API.paths?.[path]?.[method],
+    const cleanedOpenAPI = unwrap(
+      await cleanupOpenAPI({
+        ...API,
+        paths: {
+          [path]: {
+            parameters: API?.paths?.[path]?.parameters || [],
+            [method]: API.paths?.[path]?.[method],
+          },
         },
-      },
-    } as WhookOpenAPI);
+      } as WhookOpenAPI),
+    );
     const finalInputSchema = {
       $ref: `#/$defs/${operation.operationId}Input`,
       components: cleanedOpenAPI.components,
@@ -331,45 +335,86 @@ async function initMCPHandler({
         [`${operation.operationId}Input`]: inputSchema,
       },
     };
-    const finalOutputSchema = {
-      $ref: `#/$defs/${operation.operationId}Output`,
-      components: cleanedOpenAPI.components,
-      $defs: {
-        [`${operation.operationId}Output`]: outputSchema,
-      },
-    };
-
+    const finalOutputSchema = outputSchema
+      ? {
+          $ref: `#/$defs/${operation.operationId}Output`,
+          components: cleanedOpenAPI.components,
+          $defs: {
+            [`${operation.operationId}Output`]: outputSchema,
+          },
+        }
+      : undefined;
     const advertizedTool: Tool = {
       ...tool,
       inputSchema: {
-        ...(MCP_OPTIONS.avoidSchemasRefs
+        ...((MCP_OPTIONS.avoidSchemasRefs
           ? {
-              ...(await dereference(finalInputSchema, {
-                resolve: { http: false },
-                dereference: { circular: 'ignore' },
-              })),
+              ...(unwrap(
+                await dereference(
+                  {
+                    baseURI: 'virtual://main',
+                    circular: 'remove',
+                  },
+                  finalInputSchema as unknown as JsonValue,
+                ),
+              ) as JsonObject),
               components: undefined,
               $defs: undefined,
+              $ref: undefined,
             }
-          : await bundle(finalInputSchema, {
-              resolve: { http: false },
-            })),
+          : unwrap(
+              await cleanup(
+                {
+                  baseURI: 'virtual://main',
+                },
+                [
+                  '/components/schemas',
+                  '/components/responses',
+                  '/components/parameters',
+                  '/components/examples',
+                  '/components/requestBodies',
+                  '/components/headers',
+                  '/$defs',
+                ],
+                finalInputSchema as JsonValue,
+              ),
+            )) as JsonObject),
         type: 'object',
       },
-      outputSchema: outputSchema
+      outputSchema: finalOutputSchema
         ? {
-            ...(MCP_OPTIONS.avoidSchemasRefs
+            ...((MCP_OPTIONS.avoidSchemasRefs
               ? {
-                  ...(await dereference(finalOutputSchema, {
-                    resolve: { http: false },
-                    dereference: { circular: 'ignore' },
-                  })),
+                  ...(unwrap(
+                    await dereference(
+                      {
+                        baseURI: 'virtual://main',
+                        circular: 'remove',
+                      },
+                      finalOutputSchema as unknown as JsonValue,
+                    ),
+                  ) as JsonObject),
                   components: undefined,
                   $defs: undefined,
+                  $ref: undefined,
                 }
-              : await bundle(finalOutputSchema, {
-                  resolve: { http: false },
-                })),
+              : unwrap(
+                  await cleanup(
+                    {
+                      baseURI: 'virtual://main',
+                    },
+                    [
+                      '/components/schemas',
+                      '/components/responses',
+                      '/components/parameters',
+                      '/components/examples',
+                      '/components/requestBodies',
+                      '/components/headers',
+                      '/$defs',
+                    ],
+                    finalOutputSchema as JsonValue,
+                  ),
+                )) as JsonObject),
             type: 'object',
           }
         : undefined,

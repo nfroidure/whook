@@ -206,6 +206,9 @@ describe('wrapHTTPRouterWithGraphIQL', () => {
            "TRANSACTIONS",
          ],
          [
+           "DELAY_OPTIONS",
+         ],
+         [
            "SHIELD_CHAR",
          ],
          [
@@ -248,10 +251,6 @@ describe('wrapHTTPRouterWithGraphIQL', () => {
        "debugCalls": [
          [
            "⌛ - Delay service initialized.",
-         ],
-         [
-           "⏳ - Cancelling pending timeouts:",
-           0,
          ],
          [
            "⏳ - Cleared a delay",
@@ -402,6 +401,9 @@ describe('wrapHTTPRouterWithGraphIQL', () => {
            "TRANSACTIONS",
          ],
          [
+           "DELAY_OPTIONS",
+         ],
+         [
            "SHIELD_CHAR",
          ],
          [
@@ -547,10 +549,6 @@ describe('wrapHTTPRouterWithGraphIQL', () => {
            "⌛ - Delay service initialized.",
          ],
          [
-           "⏳ - Cancelling pending timeouts:",
-           0,
-         ],
-         [
            "✅ - Closing HTTP server.",
          ],
          [
@@ -651,6 +649,9 @@ describe('wrapHTTPRouterWithGraphIQL', () => {
            "TRANSACTIONS",
          ],
          [
+           "DELAY_OPTIONS",
+         ],
+         [
            "SHIELD_CHAR",
          ],
          [
@@ -693,10 +694,6 @@ describe('wrapHTTPRouterWithGraphIQL', () => {
        "debugCalls": [
          [
            "⌛ - Delay service initialized.",
-         ],
-         [
-           "⏳ - Cancelling pending timeouts:",
-           0,
          ],
          [
            "✅ - Closing HTTP server.",

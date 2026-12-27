@@ -14,6 +14,7 @@ import { type WhookOpenAPIOperation } from '../types/openapi.js';
 import { type WhookResponse } from '../types/http.js';
 import { type ExpressiveJSONSchema } from 'ya-json-schema-types';
 import { type WhookRequestBody } from '../types/http.js';
+import { unwrap } from 'zresult';
 
 export interface WhookRequestBodySpec {
   contentType: string;
@@ -71,17 +72,19 @@ export async function getBody(
 
   const requestBody =
     'requestBody' in operation && operation.requestBody
-      ? await ensureResolvedObject(API, operation.requestBody)
+      ? unwrap(await ensureResolvedObject(API, operation.requestBody))
       : undefined;
-  const schemaObject = (await ensureResolvedObject(
-    API,
-    requestBody &&
-      requestBody.content &&
-      requestBody.content[bodySpec.contentType] &&
-      requestBody.content[bodySpec.contentType].schema &&
-      (requestBody.content[bodySpec.contentType]
-        .schema as ExpressiveJSONSchema),
-  )) as ExpressiveJSONSchema;
+  const schemaObject = unwrap(
+    await ensureResolvedObject(
+      API,
+      requestBody &&
+        requestBody.content &&
+        requestBody.content[bodySpec.contentType] &&
+        requestBody.content[bodySpec.contentType].schema &&
+        (requestBody.content[bodySpec.contentType]
+          .schema as ExpressiveJSONSchema),
+    ),
+  ) as ExpressiveJSONSchema;
   const bodyIsBinary =
     typeof schemaObject === 'object' &&
     schemaObject !== null &&

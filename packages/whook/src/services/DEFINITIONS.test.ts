@@ -38,6 +38,7 @@ const getUserModule = {
     parameter: {
       name: 'userId',
       in: 'path',
+      required: true,
       schema: { type: 'number' },
     },
   },
@@ -252,6 +253,7 @@ describe('initDefinitions', () => {
                "userId": {
                  "in": "path",
                  "name": "userId",
+                 "required": true,
                  "schema": {
                    "type": "number",
                  },

@@ -27,6 +27,7 @@ import {
 } from '../types/declarations.js';
 import { checkEnvironment } from '../libs/environments.js';
 import { fileURLToPath } from 'node:url';
+import { unwrap } from 'zresult';
 
 export const COMMAND_DECLARATION_REG_EXP = /^(([a-zA-Z0-9]*)Command)$/;
 export const DEFAULT_COMMAND_DEFINITION_FILTER: WhookCommandDefinitionFilter =
@@ -148,7 +149,7 @@ async function initCommands({
       const url = fileURL.toString() as `file:///${string}`;
 
       try {
-        const module = await importer(url);
+        const module = unwrap(await importer(url));
 
         if (
           hasCommand &&

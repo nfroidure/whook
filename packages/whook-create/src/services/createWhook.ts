@@ -9,6 +9,7 @@ import { printStackTrace, YError } from 'yerror';
 import { type LogService, type RandomBytesService } from 'common-services';
 import { type ProjectService } from './project.js';
 import { type AuthorService } from './author.js';
+import { unwrap } from 'zresult';
 
 const GIT_IGNORE_URL =
   'https://www.toptal.com/developers/gitignore/api/osx,node,linux';
@@ -59,8 +60,7 @@ export default autoService(async function initCreateWhook({
       version: '0.0.0',
       license: 'SEE LICENSE',
       engines: basePackageJSON.engines,
-      main: basePackageJSON.main,
-      types: basePackageJSON.types,
+      exports: basePackageJSON.exports,
       type: basePackageJSON.type,
       private: true,
       keywords: ['whook'],
@@ -146,7 +146,7 @@ ${author.name}
                 `# Loaded when APP_ENV=${environment}
 
 # For JWT signing
-JWT_SECRET=${(await randomBytes(16)).toString('hex')}
+JWT_SECRET=${unwrap(await randomBytes(16)).toString('hex')}
 `,
               ),
       ),

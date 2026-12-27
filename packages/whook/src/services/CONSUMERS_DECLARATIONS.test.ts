@@ -6,6 +6,7 @@ import {
   type WhookResolvedPluginsService,
 } from './WHOOK_RESOLVED_PLUGINS.js';
 import { type WhookConsumerModule } from '../types/consumers.js';
+import { ok } from 'zresult';
 
 describe('initConsumersDeclarations', () => {
   const APP_ENV = 'test';
@@ -27,8 +28,8 @@ describe('initConsumersDeclarations', () => {
     log.mockReset();
   });
   test('should work', async () => {
-    importer.mockImplementation(() =>
-      Promise.resolve({
+    importer.mockImplementation(async () =>
+      ok({
         default: (() => undefined) as unknown as WhookConsumerModule['default'],
         definition: {
           name: 'consumeNotSkipped',

@@ -1,6 +1,7 @@
 import { autoService, name, location } from 'knifecycle';
 import { noop } from '../libs/utils.js';
 import { type LogService, type ImporterService } from 'common-services';
+import { unwrap } from 'zresult';
 
 /* Architecture Note #2.3.1: Available port detection
 This service detects a free port automagically.
@@ -31,7 +32,7 @@ async function initAvailablePort({
 }): Promise<WhookAvailablePort> {
   log('debug', `🏭 - Initializing the AVAILABLE_PORT service.`);
 
-  return await (await importer('portfinder')).getPortPromise();
+  return await unwrap(await importer('portfinder')).getPortPromise();
 }
 
 export default location(

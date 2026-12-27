@@ -15,6 +15,7 @@ import {
 } from 'knifecycle';
 import { printStackTrace } from 'yerror';
 import { noop, type LogService } from 'common-services';
+import { eventuallyReduceToModuleRelativePath } from '@whook/whook/libs/module.js';
 
 const initializerWrapper = async (
   {
@@ -75,22 +76,19 @@ const initializerWrapper = async (
       } catch (err) {
         // @ts-expect-error Is fine but TS too stupid to figure out
         if (initializer && initializer.$location) {
-          const reshapedUrl = initializer.$location.url.replace(
-            /^(?:.*)\/node_modules\/(.*)$/,
-            '$1',
+          const modulePath = eventuallyReduceToModuleRelativePath(
+            initializer.$location.url,
           );
 
           log(
             'debug',
-            `🤖 - Could not auto load "${serviceName}", trying to find it in the initializer embedded location (${reshapedUrl}).`,
+            `🤖 - Could not auto load "${serviceName}", trying to find it in the initializer embedded location (${modulePath}).`,
           );
           log('debug-stack', printStackTrace(err));
 
-          // Assuming the module name is after the last `node_modules`
-          // folder. May not be the best approach
           return location(
             initializer as ServiceInitializer<Dependencies, Service>,
-            reshapedUrl,
+            modulePath,
           );
         }
         throw err;

@@ -32,6 +32,7 @@ import initWrapKafkaConsumerHandlerForAWSLambda from '../wrappers/wrapKafkaConsu
 import initWrapS3HandlerForAWSLambda from '../wrappers/wrapS3HandlerForAWSLambda.js';
 import { type LogService } from 'common-services';
 import { cleanupOpenAPI } from 'ya-open-api-types';
+import { unwrap } from 'zresult';
 
 export type WhookAWSLambdaDefinition = {
   name: string;
@@ -125,15 +126,17 @@ const initializerWrapper: ServiceInitializerWrapper<
       }
 
       if (config.type === 'route') {
-        const openAPI = await cleanupOpenAPI({
-          ...API,
-          paths: {
-            [config.path]: {
-              parameters: API?.paths?.[config.path]?.parameters || [],
-              [config.method]: API.paths?.[config.path]?.[config.method],
+        const openAPI = unwrap(
+          await cleanupOpenAPI({
+            ...API,
+            paths: {
+              [config.path]: {
+                parameters: API?.paths?.[config.path]?.parameters || [],
+                [config.method]: API.paths?.[config.path]?.[config.method],
+              },
             },
-          },
-        } as WhookOpenAPI);
+          } as WhookOpenAPI),
+        );
 
         return {
           name: cleanedName,
@@ -203,7 +206,7 @@ const initializerWrapper: ServiceInitializerWrapper<
             unknown
           >,
         ),
-        `@whook/aws-lambda/dist/wrappers/${AWS_WRAPPERS[finalType].name}.js`,
+        `@whook/aws-lambda/wrappers/${AWS_WRAPPERS[finalType].name}.js`,
       );
     }
 
@@ -228,7 +231,7 @@ const initializerWrapper: ServiceInitializerWrapper<
           ],
           initMainHandler,
         ),
-        '@whook/whook/dist/services/MAIN_HANDLER.js',
+        '@whook/whook/services/MAIN_HANDLER.js',
       );
     }
 

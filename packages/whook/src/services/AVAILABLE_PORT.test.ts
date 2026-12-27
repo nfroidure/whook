@@ -1,6 +1,7 @@
 import { describe, test, beforeEach, jest, expect } from '@jest/globals';
 import initAvailablePort, { type PortFinderModule } from './AVAILABLE_PORT.js';
 import { type ImporterService, type LogService } from 'common-services';
+import { ok } from 'zresult';
 
 describe('initAvailablePort', () => {
   const log = jest.fn<LogService>();
@@ -14,7 +15,7 @@ describe('initAvailablePort', () => {
   });
 
   test('should detect an available port', async () => {
-    importer.mockResolvedValueOnce(portFinder);
+    importer.mockResolvedValueOnce(ok(portFinder));
     portFinder.getPortPromise.mockResolvedValueOnce(1337);
 
     const AVAILABLE_PORT = await initAvailablePort({
@@ -48,7 +49,7 @@ describe('initAvailablePort', () => {
   });
 
   test('should pass through missing ports', async () => {
-    importer.mockResolvedValueOnce(portFinder);
+    importer.mockResolvedValueOnce(ok(portFinder));
     portFinder.getPortPromise.mockResolvedValueOnce(0);
 
     const AVAILABLE_PORT = await initAvailablePort({

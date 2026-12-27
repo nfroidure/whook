@@ -24,7 +24,8 @@ import {
   type WhookPluginsService,
 } from '@whook/whook';
 import { initErrorHandlerWithCORS, wrapDefinitionsWithCORS } from '@whook/cors';
-import { extractAppEnv, initTimeMock } from 'application-services';
+import { extractAppEnv } from 'application-services/libs/env.js';
+import initTimeMock from 'application-services/services/timeMock.js';
 import initSecurityDefinitions from './services/SECURITY_DEFINITIONS.js';
 import initAPI from './services/API.js';
 

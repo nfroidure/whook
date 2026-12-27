@@ -27,6 +27,7 @@ describe('refersTo', () => {
       parameter: {
         name: 'userId',
         in: 'path',
+        required: true,
         schema: { type: 'string' },
       },
     };

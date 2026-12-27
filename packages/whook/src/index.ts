@@ -9,24 +9,21 @@ import { printStackTrace } from 'yerror';
 import initQueryParserBuilder from './services/queryParserBuilder.js';
 import initCommandRunner from './services/commandRunner.js';
 export { initCommandRunner };
-import {
+import initLog, {
   DEFAULT_LOG_ROUTING,
   DEFAULT_LOG_CONFIG,
-  initLog,
-  initTime,
-  initRandom,
-  initDelay,
-  initResolve,
-  initImporter,
   type LogService,
-} from 'common-services';
-import {
-  initAppConfig,
-  initEnv,
-  initProcess,
-  initProcessEnv,
-  initProjectDir,
-} from 'application-services';
+} from 'common-services/services/log.js';
+import initTime from 'common-services/services/time.js';
+import initRandom from 'common-services/services/random.js';
+import initDelay from 'common-services/services/delay.js';
+import initResolve from 'common-services/services/resolve.js';
+import initImporter from 'common-services/services/importer.js';
+import initAppConfig from 'application-services/services/APP_CONFIG.js';
+import initEnv from 'application-services/services/ENV.js';
+import initProcess from 'application-services/services/process.js';
+import initProcessEnv from 'application-services/services/PROCESS_ENV.js';
+import initProjectDir from 'application-services/services/PROJECT_DIR.js';
 import initHTTPRouter, {
   SEARCH_SEPARATOR,
   PATH_SEPARATOR,
