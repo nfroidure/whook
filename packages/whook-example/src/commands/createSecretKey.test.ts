@@ -1,6 +1,7 @@
 import { describe, test, beforeEach, jest, expect } from '@jest/globals';
 import initCreateSecretKey from './createSecretKey.js';
 import { type RandomBytesService, type LogService } from 'common-services';
+import { ok } from 'zresult';
 
 describe('createSecretKey', () => {
   const log = jest.fn<LogService>();
@@ -19,7 +20,9 @@ describe('createSecretKey', () => {
       randomBytes,
     });
 
-    randomBytes.mockResolvedValueOnce(Buffer.from('770eb5210f4cf68f', 'hex'));
+    randomBytes.mockResolvedValueOnce(
+      ok(Buffer.from('770eb5210f4cf68f', 'hex')),
+    );
 
     const result = await createSecretKey({
       command: 'whook',

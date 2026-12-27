@@ -6,6 +6,7 @@ import {
   type WhookResolvedPluginsService,
 } from './WHOOK_RESOLVED_PLUGINS.js';
 import { type WhookCommandModule } from '../types/commands.js';
+import { ok } from 'zresult';
 
 describe('initCommandsDeclarations', () => {
   const APP_ENV = 'test';
@@ -27,8 +28,8 @@ describe('initCommandsDeclarations', () => {
     log.mockReset();
   });
   test('should work', async () => {
-    importer.mockImplementation(() =>
-      Promise.resolve({
+    importer.mockImplementation(async () =>
+      ok({
         default: (() => undefined) as unknown as WhookCommandModule['default'],
         definition: {
           name: 'doSomething',

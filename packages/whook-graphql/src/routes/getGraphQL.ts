@@ -3,7 +3,7 @@ import initPostGraphQL, {
   definition as postGraphQLDefinition,
 } from './postGraphQL.js';
 import { type WhookRouteDefinition } from '@whook/whook';
-import { deserialize } from '../lib/data.js';
+import { deserialize } from '../libs/data.js';
 
 export const definition = {
   path: postGraphQLDefinition.path,

@@ -1,6 +1,7 @@
 import { autoService, name, location } from 'knifecycle';
 import { noop } from '../libs/utils.js';
 import { type ImporterService, type LogService } from 'common-services';
+import { unwrap } from 'zresult';
 
 /* Architecture Note #2.2.1: Internal IP detection
 
@@ -31,7 +32,7 @@ async function initInternalIP({
 }): Promise<WhookInternalIP> {
   log('debug', `🏭 - Initializing the INTERNAL_IP service.`);
 
-  return await (await importer('internal-ip')).internalIpV4();
+  return await unwrap(await importer('internal-ip')).internalIpV4();
 }
 
 export default location(

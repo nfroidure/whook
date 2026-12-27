@@ -10,6 +10,7 @@ import { type ImporterService, type LogService } from 'common-services';
 import initRoutesDeclarations from './ROUTES_DECLARATIONS.js';
 import { YError } from 'yerror';
 import { definition as getPingDefinition } from '../routes/getPing.js';
+import { failWith, ok } from 'zresult';
 
 const APP_ENV = 'test';
 const getUserModule: WhookRouteModule = {
@@ -43,6 +44,7 @@ const getUserModule: WhookRouteModule = {
     parameter: {
       name: 'userId',
       in: 'path',
+      required: true,
       schema: { type: 'number' },
     },
   },
@@ -207,14 +209,16 @@ describe('initRoutesDeclarations', () => {
     });
 
     test('with a few routes', async () => {
-      importer.mockResolvedValueOnce({
-        definition: getPingDefinition,
-        default: (() => undefined) as unknown as ServiceInitializer<
-          Dependencies,
-          WhookRouteHandler
-        >,
-      });
-      importer.mockResolvedValueOnce(getUserModule);
+      importer.mockResolvedValueOnce(
+        ok({
+          definition: getPingDefinition,
+          default: (() => undefined) as unknown as ServiceInitializer<
+            Dependencies,
+            WhookRouteHandler
+          >,
+        }),
+      );
+      importer.mockResolvedValueOnce(ok(getUserModule));
 
       async function* createDirectoryFilesWalker(baseURL: URL) {
         yield new URL('routes/getPing.ts', baseURL);
@@ -270,6 +274,7 @@ describe('initRoutesDeclarations', () => {
                  "parameter": {
                    "in": "path",
                    "name": "userId",
+                   "required": true,
                    "schema": {
                      "type": "number",
                    },
@@ -427,14 +432,16 @@ describe('initRoutesDeclarations', () => {
     });
 
     test('with a few routes in different plugins paths', async () => {
-      importer.mockResolvedValueOnce({
-        definition: getPingDefinition,
-        default: (() => undefined) as unknown as ServiceInitializer<
-          Dependencies,
-          WhookRouteHandler
-        >,
-      });
-      importer.mockResolvedValueOnce(getUserModule);
+      importer.mockResolvedValueOnce(
+        ok({
+          definition: getPingDefinition,
+          default: (() => undefined) as unknown as ServiceInitializer<
+            Dependencies,
+            WhookRouteHandler
+          >,
+        }),
+      );
+      importer.mockResolvedValueOnce(ok(getUserModule));
 
       let n = 0;
 
@@ -501,6 +508,7 @@ describe('initRoutesDeclarations', () => {
                  "parameter": {
                    "in": "path",
                    "name": "userId",
+                   "required": true,
                    "schema": {
                      "type": "number",
                    },
@@ -658,22 +666,28 @@ describe('initRoutesDeclarations', () => {
     });
 
     test('with a few routes in different plugins paths and an overridden one', async () => {
-      importer.mockResolvedValueOnce({
-        definition: getPingDefinition,
-        default: (() => undefined) as unknown as ServiceInitializer<
-          Dependencies,
-          WhookRouteHandler
-        >,
-      });
-      importer.mockResolvedValueOnce({
-        definition: getPingDefinition,
-        default: (() => undefined) as unknown as ServiceInitializer<
-          Dependencies,
-          WhookRouteHandler
-        >,
-      });
-      importer.mockResolvedValueOnce(getUserModule);
-      importer.mockRejectedValueOnce(new YError('E_NOT_SUPPOSED_TO_BE_HERE'));
+      importer.mockResolvedValueOnce(
+        ok({
+          definition: getPingDefinition,
+          default: (() => undefined) as unknown as ServiceInitializer<
+            Dependencies,
+            WhookRouteHandler
+          >,
+        }),
+      );
+      importer.mockResolvedValueOnce(
+        ok({
+          definition: getPingDefinition,
+          default: (() => undefined) as unknown as ServiceInitializer<
+            Dependencies,
+            WhookRouteHandler
+          >,
+        }),
+      );
+      importer.mockResolvedValueOnce(ok(getUserModule));
+      importer.mockRejectedValueOnce(
+        failWith(new YError('E_NOT_SUPPOSED_TO_BE_HERE')),
+      );
 
       let n = 0;
 
@@ -741,6 +755,7 @@ describe('initRoutesDeclarations', () => {
                  "parameter": {
                    "in": "path",
                    "name": "userId",
+                   "required": true,
                    "schema": {
                      "type": "number",
                    },
@@ -909,22 +924,28 @@ describe('initRoutesDeclarations', () => {
     });
 
     test('with a few routes in different plugins paths and an overridden one but with a different extension', async () => {
-      importer.mockResolvedValueOnce({
-        definition: getPingDefinition,
-        default: (() => undefined) as unknown as ServiceInitializer<
-          Dependencies,
-          WhookRouteHandler
-        >,
-      });
-      importer.mockResolvedValueOnce({
-        definition: getPingDefinition,
-        default: (() => undefined) as unknown as ServiceInitializer<
-          Dependencies,
-          WhookRouteHandler
-        >,
-      });
-      importer.mockResolvedValueOnce(getUserModule);
-      importer.mockRejectedValueOnce(new YError('E_NOT_SUPPOSED_TO_BE_HERE'));
+      importer.mockResolvedValueOnce(
+        ok({
+          definition: getPingDefinition,
+          default: (() => undefined) as unknown as ServiceInitializer<
+            Dependencies,
+            WhookRouteHandler
+          >,
+        }),
+      );
+      importer.mockResolvedValueOnce(
+        ok({
+          definition: getPingDefinition,
+          default: (() => undefined) as unknown as ServiceInitializer<
+            Dependencies,
+            WhookRouteHandler
+          >,
+        }),
+      );
+      importer.mockResolvedValueOnce(ok(getUserModule));
+      importer.mockRejectedValueOnce(
+        failWith(new YError('E_NOT_SUPPOSED_TO_BE_HERE')),
+      );
       let n = 0;
 
       async function* createDirectoryFilesWalker(baseURL: URL) {
@@ -991,6 +1012,7 @@ describe('initRoutesDeclarations', () => {
                  "parameter": {
                    "in": "path",
                    "name": "userId",
+                   "required": true,
                    "schema": {
                      "type": "number",
                    },
@@ -1159,8 +1181,8 @@ describe('initRoutesDeclarations', () => {
     });
 
     test('with a several routes at the same path', async () => {
-      importer.mockResolvedValueOnce(getUserModule);
-      importer.mockResolvedValueOnce(putUserModule);
+      importer.mockResolvedValueOnce(ok(getUserModule));
+      importer.mockResolvedValueOnce(ok(putUserModule));
 
       async function* createDirectoryFilesWalker(baseURL: URL) {
         yield new URL('routes/users/getUser.ts', baseURL);
@@ -1217,6 +1239,7 @@ describe('initRoutesDeclarations', () => {
                  "parameter": {
                    "in": "path",
                    "name": "userId",
+                   "required": true,
                    "schema": {
                      "type": "number",
                    },
@@ -1387,8 +1410,8 @@ describe('initRoutesDeclarations', () => {
           },
         },
       };
-      importer.mockResolvedValueOnce(getUserModuleDisabled);
-      importer.mockResolvedValueOnce(putUserModule);
+      importer.mockResolvedValueOnce(ok(getUserModuleDisabled));
+      importer.mockResolvedValueOnce(ok(putUserModule));
       async function* createDirectoryFilesWalker(baseURL: URL) {
         yield new URL('routes/users/getUser.ts', baseURL);
         yield new URL('routes/users/putUser.ts', baseURL);
@@ -1444,6 +1467,7 @@ describe('initRoutesDeclarations', () => {
                  "parameter": {
                    "in": "path",
                    "name": "userId",
+                   "required": true,
                    "schema": {
                      "type": "number",
                    },
@@ -1582,8 +1606,8 @@ describe('initRoutesDeclarations', () => {
           },
         },
       };
-      importer.mockResolvedValueOnce(getUserModuleDisabled);
-      importer.mockResolvedValueOnce(putUserModule);
+      importer.mockResolvedValueOnce(ok(getUserModuleDisabled));
+      importer.mockResolvedValueOnce(ok(putUserModule));
       async function* createDirectoryFilesWalker(baseURL: URL) {
         yield new URL('routes/users/getUser.ts', baseURL);
         yield new URL('routes/users/putUser.ts', baseURL);
@@ -1641,6 +1665,7 @@ describe('initRoutesDeclarations', () => {
                  "parameter": {
                    "in": "path",
                    "name": "userId",
+                   "required": true,
                    "schema": {
                      "type": "number",
                    },

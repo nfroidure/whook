@@ -5,6 +5,7 @@ import {
 
 import { type LogService, randomBytes as _randomBytes } from 'common-services';
 import { autoService, location } from 'knifecycle';
+import { unwrap } from 'zresult';
 
 const OUTPUT_TYPES = ['env', 'json'] as const;
 
@@ -60,7 +61,7 @@ async function initCreateSecretKeyCommand({
     } = args;
     log('warning', `✔️ - Created a secret key (${name})`);
 
-    const secret = (await randomBytes(size)).toString('hex');
+    const secret = unwrap(await randomBytes(size)).toString('hex');
 
     if (output === 'json') {
       log(

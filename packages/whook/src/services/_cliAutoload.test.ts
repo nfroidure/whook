@@ -184,7 +184,7 @@ describe('$autoload', () => {
          ],
          "location": {
            "exportName": "default",
-           "url": "@whook/whook/dist/services/MAIN_HANDLER.js",
+           "url": "@whook/whook/services/MAIN_HANDLER.js",
          },
          "logCalls": [
            [

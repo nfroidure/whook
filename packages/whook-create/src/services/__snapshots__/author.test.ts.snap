@@ -65,47 +65,6 @@ exports[`initAuthor should handle git failures 1`] = `
 }
 `;
 
-exports[`initAuthor should release the lock on failure 1`] = `
-{
-  "errorCode": "E_PROMPT_ERROR",
-  "errorDebug": [],
-  "execCalls": [
-    [
-      "git config --get user.name",
-      [Function],
-    ],
-    [
-      "git config --get user.email",
-      [Function],
-    ],
-  ],
-  "inquirerPromptCalls": [
-    [
-      {
-        "default": "Wayne Campbell",
-        "message": "What's your name?",
-      },
-    ],
-  ],
-  "lockReleaseCalls": [
-    [
-      "cli:input",
-    ],
-  ],
-  "lockTakeCalls": [
-    [
-      "cli:input",
-    ],
-  ],
-  "logCalls": [
-    [
-      "debug",
-      "✍️ - Initializing author...",
-    ],
-  ],
-}
-`;
-
 exports[`initAuthor should work 1`] = `
 {
   "author": {

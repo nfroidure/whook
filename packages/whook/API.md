@@ -14,6 +14,11 @@
 <dt><a href="#pickAllHeaderValues">pickAllHeaderValues(name, headers)</a> ⇒ <code>Array</code></dt>
 <dd><p>Pick header values</p>
 </dd>
+<dt><a href="#eventuallyReduceToModuleRelativePath">eventuallyReduceToModuleRelativePath()</a></dt>
+<dd><p>This function supposes a particular module format but
+this is a will trade off to rely on convention instead of
+reading exports in the module <code>package.json</code></p>
+</dd>
 <dt><a href="#initAPM">initAPM(services)</a> ⇒ <code>Promise.&lt;Object&gt;</code></dt>
 <dd><p>Application monitoring service that simply log stringified contents.</p>
 </dd>
@@ -203,6 +208,14 @@ Pick header values
 | name | <code>string</code> | The header name |
 | headers | <code>Object</code> | The headers map |
 
+<a name="eventuallyReduceToModuleRelativePath"></a>
+
+## eventuallyReduceToModuleRelativePath()
+This function supposes a particular module format but
+this is a will trade off to rely on convention instead of
+reading exports in the module `package.json`
+
+**Kind**: global function  
 <a name="initAPM"></a>
 
 ## initAPM(services) ⇒ <code>Promise.&lt;Object&gt;</code>

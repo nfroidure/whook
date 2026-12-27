@@ -14,6 +14,7 @@ import {
   isValidOpenAPIMethod,
 } from 'ya-open-api-types';
 import { type Jsonify } from 'type-fest';
+import { unwrap } from 'zresult';
 
 async function removeMutedParameters(
   API: OpenAPI,
@@ -26,7 +27,9 @@ async function removeMutedParameters(
   const filteredParameters: typeof parameters = [];
 
   for (const parameter of parameters) {
-    const dereferencedParameter = await ensureResolvedObject(API, parameter);
+    const dereferencedParameter = unwrap(
+      await ensureResolvedObject(API, parameter),
+    );
 
     if (mutedParameters.includes(dereferencedParameter.name)) {
       continue;

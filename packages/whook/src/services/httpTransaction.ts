@@ -1,6 +1,6 @@
 import { service, location } from 'knifecycle';
 import { YHTTPError } from 'yhttperror';
-import statuses from 'statuses';
+import { message } from 'statuses';
 import ms from 'ms';
 import { type WhookObfuscatorService } from './obfuscator.js';
 import { type WhookAPMService } from './apm.js';
@@ -376,7 +376,7 @@ async function initHTTPTransaction({
       res.on('finish', resolve);
       res.writeHead(
         response.status,
-        statuses.message[response.status],
+        message[response.status],
         Object.assign({}, response.headers || {}, { 'Transaction-Id': id }),
       );
       if (response.body && (response.body as Readable).pipe) {

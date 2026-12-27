@@ -30,9 +30,14 @@ export default autoService(async function initAuthor({
     return [];
   });
 
-  try {
-    await lock.take('cli:input');
+  const lockResult = await lock.take('cli:input');
 
+  if (!lockResult.ok) {
+    await lock.release('cli:input');
+    throw YError.wrap(lockResult.error);
+  }
+
+  try {
     const authorName = await inquirer.input({
       message: "What's your name?",
       default: userName,
@@ -50,7 +55,7 @@ export default autoService(async function initAuthor({
     };
   } catch (err) {
     await lock.release('cli:input');
-    throw YError.wrap(err as Error);
+    throw err;
   }
 });
 

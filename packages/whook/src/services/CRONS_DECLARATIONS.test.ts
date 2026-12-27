@@ -6,6 +6,7 @@ import {
   type WhookResolvedPluginsService,
 } from './WHOOK_RESOLVED_PLUGINS.js';
 import { type WhookCronModule } from '../types/crons.js';
+import { ok } from 'zresult';
 
 describe('initCronsDeclarations', () => {
   const APP_ENV = 'test';
@@ -26,9 +27,10 @@ describe('initCronsDeclarations', () => {
   beforeEach(() => {
     log.mockReset();
   });
+
   test('should work', async () => {
-    importer.mockImplementation(() =>
-      Promise.resolve({
+    importer.mockImplementation(async () =>
+      ok({
         default: (() => undefined) as unknown as WhookCronModule['default'],
         definition: {
           name: 'handleNotSkipped',

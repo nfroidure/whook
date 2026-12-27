@@ -177,6 +177,9 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
            "TRANSACTIONS",
          ],
          [
+           "DELAY_OPTIONS",
+         ],
+         [
            "SHIELD_CHAR",
          ],
          [
@@ -219,10 +222,6 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
        "debugCalls": [
          [
            "⌛ - Delay service initialized.",
-         ],
-         [
-           "⏳ - Cancelling pending timeouts:",
-           0,
          ],
          [
            "⏳ - Cleared a delay",
@@ -377,6 +376,9 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
            "TRANSACTIONS",
          ],
          [
+           "DELAY_OPTIONS",
+         ],
+         [
            "SHIELD_CHAR",
          ],
          [
@@ -419,10 +421,6 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
        "debugCalls": [
          [
            "⌛ - Delay service initialized.",
-         ],
-         [
-           "⏳ - Cancelling pending timeouts:",
-           0,
          ],
          [
            "✅ - Closing HTTP server.",
@@ -604,6 +602,9 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
            "TRANSACTIONS",
          ],
          [
+           "DELAY_OPTIONS",
+         ],
+         [
            "SHIELD_CHAR",
          ],
          [
@@ -643,10 +644,6 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
        "debugCalls": [
          [
            "⌛ - Delay service initialized.",
-         ],
-         [
-           "⏳ - Cancelling pending timeouts:",
-           0,
          ],
          [
            "✅ - Closing HTTP server.",
@@ -769,6 +766,9 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
            "TRANSACTIONS",
          ],
          [
+           "DELAY_OPTIONS",
+         ],
+         [
            "SHIELD_CHAR",
          ],
          [
@@ -811,10 +811,6 @@ describe('wrapHTTPRouterWithSwaggerUI', () => {
        "debugCalls": [
          [
            "⌛ - Delay service initialized.",
-         ],
-         [
-           "⏳ - Cancelling pending timeouts:",
-           0,
          ],
          [
            "✅ - Closing HTTP server.",

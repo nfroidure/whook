@@ -4,6 +4,7 @@ import * as _inquirer from '@inquirer/prompts';
 import initProject from './project.js';
 import { YError } from 'yerror';
 import { type LogService, type LockService } from 'common-services';
+import { ok } from 'zresult';
 
 describe('initProject', () => {
   const CWD = '/home/whoiam/projects/';
@@ -24,10 +25,10 @@ describe('initProject', () => {
   });
 
   test('should work', async () => {
-    lock.take.mockResolvedValueOnce(undefined);
+    lock.take.mockResolvedValueOnce(ok(undefined));
     inquirer.input.mockResolvedValueOnce('super-project');
     inquirer.input.mockResolvedValueOnce('/home/whoiam/projects/yolo');
-    lock.release.mockResolvedValueOnce(undefined);
+    lock.release.mockResolvedValueOnce(ok(undefined));
     ensureDir.mockResolvedValueOnce(undefined);
 
     const project = await initProject({
@@ -49,8 +50,8 @@ describe('initProject', () => {
   });
 
   test('should fail with access problems', async () => {
-    lock.take.mockResolvedValueOnce(undefined);
-    lock.release.mockResolvedValueOnce(undefined);
+    lock.take.mockResolvedValueOnce(ok(undefined));
+    lock.release.mockResolvedValueOnce(ok(undefined));
     inquirer.input.mockResolvedValueOnce('super-project');
     inquirer.input.mockResolvedValueOnce('/home/whoiam/projects/yolo');
     ensureDir.mockRejectedValueOnce(new YError('E_ACCESS'));

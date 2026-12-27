@@ -22,6 +22,7 @@ import { initBuildAutoload } from '@whook/dev';
 import { type LogService } from 'common-services';
 import { cleanupOpenAPI } from 'ya-open-api-types';
 import initWrapRouteHandlerForGoogleHTTPFunction from '../wrappers/wrapRouteHandlerForGoogleHTTPFunction.js';
+import { unwrap } from 'zresult';
 
 export type GCPFunctionDefinition = {
   name: string;
@@ -71,15 +72,17 @@ const initializerWrapper: ServiceInitializerWrapper<
         ]);
       }
 
-      const openAPI = await cleanupOpenAPI({
-        ...API,
-        paths: {
-          [config.path]: {
-            parameters: API?.paths?.[config.path]?.parameters || [],
-            [config.method]: API.paths?.[config.path]?.[config.method],
+      const openAPI = unwrap(
+        await cleanupOpenAPI({
+          ...API,
+          paths: {
+            [config.path]: {
+              parameters: API?.paths?.[config.path]?.parameters || [],
+              [config.method]: API.paths?.[config.path]?.[config.method],
+            },
           },
-        },
-      } as WhookOpenAPI);
+        } as WhookOpenAPI),
+      );
 
       return {
         name: cleanedName,
@@ -116,7 +119,7 @@ const initializerWrapper: ServiceInitializerWrapper<
           ],
           initWrapRouteHandlerForGoogleHTTPFunction,
         ),
-        `@whook/gcp-functions/dist/wrappers/wrapRouteHandlerForGoogleHTTPFunction.js`,
+        `@whook/gcp-functions/wrappers/wrapRouteHandlerForGoogleHTTPFunction.js`,
       );
     }
 
@@ -141,7 +144,7 @@ const initializerWrapper: ServiceInitializerWrapper<
           ],
           initMainHandler,
         ),
-        '@whook/whook/dist/services/MAIN_HANDLER.js',
+        '@whook/whook/services/MAIN_HANDLER.js',
       );
     }
 

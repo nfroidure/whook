@@ -27,6 +27,7 @@ import {
 } from '../libs/declarations.js';
 import { checkEnvironment } from '../libs/environments.js';
 import { fileURLToPath } from 'node:url';
+import { unwrap } from 'zresult';
 
 export const TRANSFORMER_DECLARATION_REG_EXP =
   /^((transform)([A-Z][a-zA-Z0-9]*))$/;
@@ -146,7 +147,7 @@ async function initTransformersDeclarations({
       const url = fileURL.toString() as `file:///${string}`;
 
       try {
-        const module = await importer(url);
+        const module = unwrap(await importer(url));
 
         if (
           hasTransformer &&

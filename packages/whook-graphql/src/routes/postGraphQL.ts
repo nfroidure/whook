@@ -13,7 +13,7 @@ import {
   type BaseWhookGraphQLContext,
   type WhookGraphQLContext,
 } from '../services/graphQL.js';
-import { cleanupGraphQLHeaders } from '../lib/headers.js';
+import { cleanupGraphQLHeaders } from '../libs/headers.js';
 
 // Serving GraphQL over HTTP
 // https://graphql.org/learn/serving-over-http/

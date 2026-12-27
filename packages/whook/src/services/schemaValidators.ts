@@ -19,6 +19,7 @@ import { extractAPISecurityParametersSchemas } from '../libs/validation.js';
 import { type WhookOpenAPI } from '../types/openapi.js';
 import { DEFAULT_DEBUG_NODE_ENVS } from '../libs/constants.js';
 import { YError } from 'yerror';
+import { unwrap } from 'zresult';
 
 /* Architecture Note #2.11.2.1: Schema validators
 
@@ -117,7 +118,7 @@ async function initSchemaValidators({
 
   addAJVFormats.default(ajv);
 
-  const schemas = collectAPISchemas(API);
+  const schemas = unwrap(collectAPISchemas(API));
 
   for (const schema of schemas) {
     if (
@@ -268,7 +269,7 @@ export async function buildSchemaValidatorsMap({
 
   addAJVFormats.default(ajv);
 
-  const schemas = collectAPISchemas(API);
+  const schemas = unwrap(collectAPISchemas(API));
   const schemaMapper: Record<string, string> = {};
 
   schemas.push(

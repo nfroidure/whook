@@ -5,17 +5,20 @@ import initWhookPluginsPaths, {
 } from './WHOOK_RESOLVED_PLUGINS.js';
 import { YError } from 'yerror';
 import { type LogService, type ResolveService } from 'common-services';
+import { ok } from 'zresult';
 
 describe('WHOOK_RESOLVED_PLUGINS', () => {
   const MAIN_FILE_URL = 'file:///home/whoiam/project/src/index.ts';
   const log = jest.fn<LogService>();
   const resolve = jest.fn<ResolveService>();
-  const readDir = jest.fn<WhookResolvedPluginsDependencies['readDir']>();
+  const readFile = jest.fn<WhookResolvedPluginsDependencies['readFile']>();
+  const findPackageJSON = jest.fn<(path: string | URL) => string>();
 
   beforeEach(() => {
     log.mockReset();
     resolve.mockReset();
-    readDir.mockReset();
+    readFile.mockReset();
+    findPackageJSON.mockReset();
   });
 
   describe('should work', () => {
@@ -24,7 +27,8 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
         MAIN_FILE_URL,
         WHOOK_PLUGINS: [],
         resolve,
-        readDir,
+        readFile,
+        findPackageJSON,
         log,
       });
 
@@ -32,10 +36,14 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
         WHOOK_RESOLVED_PLUGINS,
         logCalls: log.mock.calls.filter(([type]) => !type.endsWith('stack')),
         resolveCalls: resolve.mock.calls,
+        readFileCallsLength: readFile.mock.calls.length,
+        findPackageJSONCalls: findPackageJSON.mock.calls,
       }).toMatchInlineSnapshot(`
        {
          "WHOOK_RESOLVED_PLUGINS": {},
+         "findPackageJSONCalls": [],
          "logCalls": [],
+         "readFileCallsLength": 0,
          "resolveCalls": [],
        }
       `);
@@ -43,14 +51,44 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
 
     test('with some plugins', async () => {
       resolve.mockReturnValueOnce(
-        'file:///var/lib/node/node_modules/@whook/graphql/dist/index.js',
+        ok('file:///var/lib/node/node_modules/@whook/graphql/dist/index.js'),
       );
       resolve.mockReturnValueOnce(
-        'file:///var/lib/node/node_modules/@whook/whook/dist/index.js',
+        ok('file:///var/lib/node/node_modules/@whook/whook/dist/index.js'),
       );
-      readDir.mockResolvedValueOnce(['routes', 'wrappers', 'libs']);
-      readDir.mockResolvedValueOnce(['services', 'libs']);
-      readDir.mockResolvedValueOnce(['routes']);
+      findPackageJSON.mockReturnValueOnce('@package1');
+      readFile.mockResolvedValueOnce(
+        Buffer.from(
+          JSON.stringify({
+            exports: {
+              './routes/*.js': './dist/routes/*.js',
+              './wrappers/*.js': './dist/wrappers/*.js',
+              './libs/*.js': './dist/libs/*.js',
+            },
+          }),
+        ),
+      );
+      findPackageJSON.mockReturnValueOnce('@package2');
+      readFile.mockResolvedValueOnce(
+        Buffer.from(
+          JSON.stringify({
+            exports: {
+              './services/*.js': './dist/services/*.js',
+              './libs/*.js': './dist/libs/*.js',
+            },
+          }),
+        ),
+      );
+      findPackageJSON.mockReturnValueOnce('@package3');
+      readFile.mockResolvedValueOnce(
+        Buffer.from(
+          JSON.stringify({
+            exports: {
+              './routes/*.js': './dist/routes/*.js',
+            },
+          }),
+        ),
+      );
 
       const WHOOK_RESOLVED_PLUGINS = await initWhookPluginsPaths({
         MAIN_FILE_URL,
@@ -60,7 +98,8 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
           '@whook/whook',
         ],
         resolve,
-        readDir,
+        readFile,
+        findPackageJSON,
         log,
       });
 
@@ -68,6 +107,8 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
         WHOOK_RESOLVED_PLUGINS,
         logCalls: log.mock.calls.filter(([type]) => !type.endsWith('stack')),
         resolveCalls: resolve.mock.calls,
+        readFileCallsLength: readFile.mock.calls.length,
+        findPackageJSONCalls: findPackageJSON.mock.calls,
       }).toMatchInlineSnapshot(`
        {
          "WHOOK_RESOLVED_PLUGINS": {
@@ -91,20 +132,32 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
              ],
            },
          },
+         "findPackageJSONCalls": [
+           [
+             "file:///home/whoiam/project/src/index.ts",
+           ],
+           [
+             "file:///var/lib/node/node_modules/@whook/graphql/dist/index.js",
+           ],
+           [
+             "file:///var/lib/node/node_modules/@whook/whook/dist/index.js",
+           ],
+         ],
          "logCalls": [
            [
              "debug",
-             "➰ - Plugin "__project__" source path resolved to "file:///home/whoiam/project/src" with "routes, wrappers" types.",
+             "➰ - Plugin "__project__" source with "routes, wrappers" types.",
            ],
            [
              "debug",
-             "➰ - Plugin "@whook/graphql" source path resolved to "file:///var/lib/node/node_modules/@whook/graphql/dist" with "services" types.",
+             "➰ - Plugin "@whook/graphql" source with "services" types.",
            ],
            [
              "debug",
-             "➰ - Plugin "@whook/whook" source path resolved to "file:///var/lib/node/node_modules/@whook/whook/dist" with "routes" types.",
+             "➰ - Plugin "@whook/whook" source with "routes" types.",
            ],
          ],
+         "readFileCallsLength": 3,
          "resolveCalls": [
            [
              "@whook/graphql",
@@ -129,7 +182,8 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
           MAIN_FILE_URL,
           WHOOK_PLUGINS: ['@whook/unreal'],
           resolve,
-          readDir,
+          readFile,
+          findPackageJSON,
           log,
         });
 
@@ -140,18 +194,22 @@ describe('WHOOK_RESOLVED_PLUGINS', () => {
           errorDebug: (err as YError).debug,
           logCalls: log.mock.calls.filter(([type]) => !type.endsWith('stack')),
           resolveCalls: resolve.mock.calls,
+          readFileCallsLength: readFile.mock.calls.length,
+          findPackageJSONCalls: findPackageJSON.mock.calls,
         }).toMatchInlineSnapshot(`
          {
            "errorCode": "E_BAD_WHOOK_PLUGIN",
            "errorDebug": [
              "@whook/unreal",
            ],
+           "findPackageJSONCalls": [],
            "logCalls": [
              [
                "error",
                "❌ - Plugin "@whook/unreal" couldn't be resolved.",
              ],
            ],
+           "readFileCallsLength": 0,
            "resolveCalls": [
              [
                "@whook/unreal",

@@ -9,6 +9,7 @@ import { noop, type ImporterService, type LogService } from 'common-services';
 import { type IncomingMessage, type ServerResponse } from 'node:http';
 import { type SwaggerUIOptions } from 'swagger-ui';
 import { type Jsonify } from 'type-fest';
+import { unwrap } from 'zresult';
 
 export type WhookSwaggerUIOptions = Omit<
   Jsonify<SwaggerUIOptions>,
@@ -106,9 +107,11 @@ export default function wrapHTTPRouterWithSwaggerUI<D extends Dependencies>(
 
       const localURL = `http://${HOST}:${PORT}`;
       const swaggerUIURL = `${localURL}/docs/`;
-      const absolutePath = (await importer('swagger-ui-dist')).absolutePath();
+      const absolutePath = unwrap(
+        await importer('swagger-ui-dist'),
+      ).absolutePath();
       const publicSwaggerURL = `${localURL}${publicSwaggerPath}`;
-      const staticRouter = (await importer('st')).default({
+      const staticRouter = unwrap(await importer('st')).default({
         path: absolutePath,
         url: 'docs/',
         index: 'index.html',

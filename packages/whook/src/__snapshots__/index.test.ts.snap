@@ -10,10 +10,6 @@ exports[`runProcess should work 1`] = `
       "⏰ - Time service initialized.",
     ],
     [
-      "⏳ - Cancelling pending timeouts:",
-      0,
-    ],
-    [
       "✅ - Closing HTTP server.",
     ],
     [

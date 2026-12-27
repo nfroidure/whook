@@ -6,6 +6,7 @@ import {
   type WhookResolvedPluginsService,
 } from './WHOOK_RESOLVED_PLUGINS.js';
 import { type WhookTransformerModule } from '../types/transformers.js';
+import { ok } from 'zresult';
 
 describe('initTransformersDeclarations', () => {
   const APP_ENV = 'test';
@@ -27,8 +28,8 @@ describe('initTransformersDeclarations', () => {
     log.mockReset();
   });
   test('should work', async () => {
-    importer.mockImplementation(() =>
-      Promise.resolve({
+    importer.mockImplementation(async () =>
+      ok({
         default: (() =>
           undefined) as unknown as WhookTransformerModule['default'],
         definition: {

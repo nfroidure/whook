@@ -111,12 +111,13 @@ describe('OAuth2DeviceCodeGranter', () => {
   test.each([undefined, false, true])(
     'should enforce current client scopes with strictScopesChecks set to %p',
     async (strictScopesChecks) => {
-      const oAuth2DeviceAuthorizationGranter = await initOAuth2DeviceCodeGranter({
-        OAUTH2: { ...OAUTH2, strictScopesChecks },
-        readClientGrants,
-        oAuth2DeviceAuthorizationCode,
-        log,
-      });
+      const oAuth2DeviceAuthorizationGranter =
+        await initOAuth2DeviceCodeGranter({
+          OAUTH2: { ...OAUTH2, strictScopesChecks },
+          readClientGrants,
+          oAuth2DeviceAuthorizationCode,
+          log,
+        });
       const storedAuthenticationData = {
         clientId: 'client_app_id',
         userId: 'user_id',

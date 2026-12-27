@@ -24,6 +24,7 @@ import {
 import { type ServiceInitializer, wrapInitializer } from 'knifecycle';
 import { noop } from 'common-services';
 import { type ExpressiveJSONSchema } from 'ya-json-schema-types';
+import { unwrap } from 'zresult';
 
 export type {
   WhookCORSOptions,
@@ -115,9 +116,11 @@ export function wrapDefinitionsWithCORS(
             canonicalOperation,
           ),
         )) {
-          const dereferencedParameter = await ensureResolvedObject(
-            DEFINITIONS as unknown as WhookOpenAPI,
-            parameter,
+          const dereferencedParameter = unwrap(
+            await ensureResolvedObject(
+              DEFINITIONS as unknown as WhookOpenAPI,
+              parameter,
+            ),
           );
 
           if (

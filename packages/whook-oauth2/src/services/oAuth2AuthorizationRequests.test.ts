@@ -5,6 +5,7 @@ import initOAuth2AuthorizationRequests, {
   type WhookOAuth2AuthorizationRequestData,
 } from './oAuth2AuthorizationRequests.js';
 import { RandomBytesService } from 'common-services';
+import { ok } from 'zresult';
 
 describe('OAuth2AuthorizationRequests', () => {
   const oAuth2AuthorizationRequestsStore = {
@@ -35,7 +36,7 @@ describe('OAuth2AuthorizationRequests', () => {
     randomBytes.mockReset();
     time.mockReset();
     log.mockReset();
-    randomBytes.mockResolvedValue(Buffer.from(REQUEST_ID));
+    randomBytes.mockResolvedValue(ok(Buffer.from(REQUEST_ID)));
     time.mockReturnValue(1000);
   });
 

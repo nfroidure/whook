@@ -32,6 +32,7 @@ import {
   type WhookSupportedParameter,
 } from '../types/openapi.js';
 import { identity } from './utils.js';
+import { unwrap } from 'zresult';
 
 /* Architecture Note #2.11.2: Validation
 
@@ -70,9 +71,8 @@ export async function prepareBodyValidator(
     return rejectAnyRequestBody;
   }
 
-  const requestBodyObject = await ensureResolvedObject(
-    API,
-    operation.requestBody,
+  const requestBodyObject = unwrap(
+    await ensureResolvedObject(API, operation.requestBody),
   );
 
   if (!requestBodyObject.content) {
@@ -88,10 +88,9 @@ export async function prepareBodyValidator(
       continue;
     }
 
-    const schema = (await ensureResolvedObject(
-      API,
-      mediaTypeObject.schema,
-    )) as ExpressiveJSONSchema;
+    const schema = unwrap(
+      await ensureResolvedObject(API, mediaTypeObject.schema),
+    ) as ExpressiveJSONSchema;
 
     const isBinaryContent =
       typeof schema === 'object' &&
@@ -262,7 +261,7 @@ export async function extractParametersFromSchemesKeysCombination<
       throw new YError('E_UNDECLARED_SECURITY_SCHEME', [schemeKey]);
     }
     combinationSecuritySchemes.push(
-      await ensureResolvedObject(API, securitySchemes[schemeKey]),
+      unwrap(await ensureResolvedObject(API, securitySchemes[schemeKey])),
     );
   }
 
@@ -420,7 +419,9 @@ export async function resolveParameters<T extends OpenAPI>(
   const resolvedParameters: WhookSupportedParameter[] = [];
 
   for (const parameter of parameters) {
-    const resolvedParameter = await ensureResolvedObject(API, parameter);
+    const resolvedParameter = unwrap(
+      await ensureResolvedObject(API, parameter),
+    );
 
     if ('style' in resolvedParameter) {
       log('warning', '⚠️ - Only defaults styles are supported currently!');
@@ -493,10 +494,9 @@ export async function getCasterForSchema<T extends string | string[]>(
   },
   schema: JSONSchema,
 ): Promise<WhookParameterCaster<T>> {
-  const resolvedSchema = (await ensureResolvedObject(
-    API,
-    schema,
-  )) as ExpressiveJSONSchema;
+  const resolvedSchema = unwrap(
+    await ensureResolvedObject(API, schema),
+  ) as ExpressiveJSONSchema;
 
   if (!('type' in resolvedSchema && resolvedSchema.type)) {
     throw new YError('E_UNSUPPORTED_SCHEMA', [resolvedSchema]);
@@ -516,10 +516,9 @@ export async function getCasterForSchema<T extends string | string[]>(
       throw new YError('E_UNSUPPORTED_SCHEMA', [resolvedSchema]);
     }
 
-    const itemSchema = (await ensureResolvedObject(
-      API,
-      resolvedSchema.items,
-    )) as ExpressiveJSONSchema;
+    const itemSchema = unwrap(
+      await ensureResolvedObject(API, resolvedSchema.items),
+    ) as ExpressiveJSONSchema;
 
     if (!('type' in itemSchema && itemSchema.type)) {
       throw new YError('E_UNSUPPORTED_PARAMETER_SCHEMA', [resolvedSchema]);
@@ -561,10 +560,9 @@ export async function createParameterValidator<T extends string | string[]>(
   let validator: ReturnType<typeof schemaValidators>;
   let caster: WhookParameterCaster<T> | undefined = undefined;
 
-  const schema = (await ensureResolvedObject(
-    API,
-    parameter.schema,
-  )) as ExpressiveJSONSchema;
+  const schema = unwrap(
+    await ensureResolvedObject(API, parameter.schema),
+  ) as ExpressiveJSONSchema;
 
   if (!('type' in schema && schema.type)) {
     throw new YError('E_UNSUPPORTED_PARAMETER_SCHEMA', [parameter]);
@@ -582,10 +580,9 @@ export async function createParameterValidator<T extends string | string[]>(
       throw new YError('E_UNSUPPORTED_PARAMETER_SCHEMA', [parameter]);
     }
 
-    const itemSchema = (await ensureResolvedObject(
-      API,
-      schema.items,
-    )) as ExpressiveJSONSchema;
+    const itemSchema = unwrap(
+      await ensureResolvedObject(API, schema.items),
+    ) as ExpressiveJSONSchema;
 
     if (!('type' in itemSchema && itemSchema.type)) {
       throw new YError('E_UNSUPPORTED_PARAMETER_SCHEMA', [parameter]);

@@ -15,6 +15,7 @@ import {
 } from '../libs/authorizationRequests.js';
 import { type WhookOAuth2AuthorizeRequestParameters } from '../routes/getOAuth2Authorize.js';
 import { checkClientsIds } from '../libs/clients.js';
+import { unwrap } from 'zresult';
 
 export interface WhookOAuth2AuthorizationRequestData {
   clientId: WhookOAuth2ClientId;
@@ -81,7 +82,7 @@ async function initOAuth2AuthorizationRequests({
   const oAuth2AuthorizationRequests: WhookOAuth2AuthorizationRequestsService = {
     create: async (clientId, parameters) => {
       const currentTime = time();
-      const requestId = (await randomBytes(16)).toString('base64url');
+      const requestId = unwrap(await randomBytes(16)).toString('base64url');
       const expiresAt = currentTime + oAuth2PAROptions.ttl;
       const request: WhookOAuth2AuthorizationRequestData = {
         parameters,

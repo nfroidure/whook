@@ -60,7 +60,7 @@ export { initWrapTransformerHandlerForAWSLambda };
 export const DEFAULT_BUILD_PARALLELISM = 10;
 export const DEFAULT_BUILD_INITIALIZER_PATH_MAP = {
   ...BASE_DEFAULT_BUILD_INITIALIZER_PATH_MAP,
-  log: '@whook/whook/dist/services/rawLog.js',
+  log: '@whook/whook/services/rawLog.js',
 };
 
 export type WhookAWSLambdaBuildConfig = {

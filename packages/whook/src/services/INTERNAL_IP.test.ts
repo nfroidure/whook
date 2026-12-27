@@ -1,6 +1,7 @@
 import { describe, test, beforeEach, jest, expect } from '@jest/globals';
 import initInternalIP, { type InternalIPModule } from './INTERNAL_IP.js';
 import { type ImporterService, type LogService } from 'common-services';
+import { ok } from 'zresult';
 
 describe('initInternalIP', () => {
   const log = jest.fn<LogService>();
@@ -14,7 +15,7 @@ describe('initInternalIP', () => {
   });
 
   test('should detect an internal IP', async () => {
-    importer.mockResolvedValueOnce(internalIp);
+    importer.mockResolvedValueOnce(ok(internalIp));
     internalIp.internalIpV4.mockResolvedValueOnce('192.168.1.10');
 
     const INTERNAL_IP = await initInternalIP({
@@ -48,7 +49,7 @@ describe('initInternalIP', () => {
   });
 
   test('should pass through empty detections', async () => {
-    importer.mockResolvedValueOnce(internalIp);
+    importer.mockResolvedValueOnce(ok(internalIp));
     internalIp.internalIpV4.mockResolvedValueOnce('');
 
     const INTERNAL_IP = await initInternalIP({

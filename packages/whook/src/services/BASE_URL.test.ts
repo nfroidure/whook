@@ -166,7 +166,7 @@ describe('initBaseURL', () => {
       }),
     ).rejects.toThrowErrorMatchingInlineSnapshot(`
      "E_BAD_BASE_URL
-     Cause: Invalid URL"
+     Cause: E_THROWED_VALUE"
     `);
   });
 });

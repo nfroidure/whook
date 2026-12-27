@@ -27,9 +27,15 @@ export default autoService(async function initProject({
   log: LogService;
 }): Promise<ProjectService> {
   log('debug', '🏁 - Initializing project...');
-  try {
-    await lock.take('cli:input');
 
+  const lockResult = await lock.take('cli:input');
+
+  if (!lockResult.ok) {
+    await lock.release('cli:input');
+    throw YError.cast(lockResult.error);
+  }
+
+  try {
     const projectName = await inquirer.input({
       message: "What's this new project name",
       default: DEFAULT_PROJECT_NAME,
@@ -39,6 +45,7 @@ export default autoService(async function initProject({
       message: "Provide the project's directory",
       default: path.join(CWD, projectName),
     });
+
     await lock.release('cli:input');
 
     try {
@@ -58,6 +65,6 @@ export default autoService(async function initProject({
     };
   } catch (err) {
     await lock.release('cli:input');
-    throw YError.cast(err as Error);
+    throw err;
   }
 });

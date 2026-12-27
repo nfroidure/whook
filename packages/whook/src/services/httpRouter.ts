@@ -73,6 +73,7 @@ import {
 } from './queryParserBuilder.js';
 import { type WhookDefinitions } from './DEFINITIONS.js';
 import { identity } from '../libs/utils.js';
+import { unwrap } from 'zresult';
 
 export const SEARCH_SEPARATOR = '?';
 export const PATH_SEPARATOR = '/';
@@ -421,13 +422,18 @@ async function initHTTPRouter({
 
           const responseObject =
             operation.responses && operation.responses[response.status]
-              ? await ensureResolvedObject(
-                  API,
-                  operation.responses[response.status] as
-                    | OpenAPIResponse<ExpressiveJSONSchema, OpenAPIExtension>
-                    | OpenAPIReference<
-                        OpenAPIResponse<ExpressiveJSONSchema, OpenAPIExtension>
-                      >,
+              ? unwrap(
+                  await ensureResolvedObject(
+                    API,
+                    operation.responses[response.status] as
+                      | OpenAPIResponse<ExpressiveJSONSchema, OpenAPIExtension>
+                      | OpenAPIReference<
+                          OpenAPIResponse<
+                            ExpressiveJSONSchema,
+                            OpenAPIExtension
+                          >
+                        >,
+                  ),
                 )
               : undefined;
           const responseSchema =
@@ -435,10 +441,12 @@ async function initHTTPRouter({
             responseObject.content &&
             responseObject.content?.[responseContentType] &&
             'schema' in responseObject.content[responseContentType] &&
-            ((await ensureResolvedObject(
-              API,
-              responseObject.content?.[responseContentType].schema,
-            )) as ExpressiveJSONSchema);
+            (unwrap(
+              await ensureResolvedObject(
+                API,
+                responseObject.content?.[responseContentType].schema,
+              ),
+            ) as ExpressiveJSONSchema);
 
           // Check the stringifyer only when a schema is
           // specified and it is not a binary one
@@ -545,10 +553,9 @@ async function buildPathNodes(
       throw new YError('E_UNSUPPORTED_PATH_PARAMETER', [path, node]);
     }
 
-    const schema = (await ensureResolvedObject(
-      API,
-      parameter.schema,
-    )) as ExpressiveJSONSchema;
+    const schema = unwrap(
+      await ensureResolvedObject(API, parameter.schema),
+    ) as ExpressiveJSONSchema;
 
     if (
       !('type' in schema) ||

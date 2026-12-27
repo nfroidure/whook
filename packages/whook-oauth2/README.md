@@ -477,6 +477,16 @@ export default initGetOAuth2Authorize;
 ## Functions
 
 <dl>
+<dt><a href="#checkClientsIds">checkClientsIds(usedClientId, clientsIds)</a></dt>
+<dd><p>Verifies that every defined client ids are the same.
+ Some may be undefined since sometimes several sources
+ can be used but ain&#39;t necessary defined. We just need
+ to ensure every clients ids that could have been used
+ are equal.</p>
+</dd>
+<dt><a href="#toUsableClientId">toUsableClientId(clientsIds)</a> ⇒</dt>
+<dd><p>Pick a usable client id from different sources</p>
+</dd>
 <dt><a href="#parseOAuth2Scope">parseOAuth2Scope()</a></dt>
 <dd><p>Splits a scope into its scope tokens</p>
 </dd>
@@ -490,6 +500,34 @@ export default initGetOAuth2Authorize;
 <dd><p>Collects all scopes tokens from an Open API</p>
 </dd>
 </dl>
+
+<a name="checkClientsIds"></a>
+
+## checkClientsIds(usedClientId, clientsIds)
+Verifies that every defined client ids are the same.
+ Some may be undefined since sometimes several sources
+ can be used but ain't necessary defined. We just need
+ to ensure every clients ids that could have been used
+ are equal.
+
+**Kind**: global function  
+
+| Param | Description |
+| --- | --- |
+| usedClientId | The usaed client id |
+| clientsIds | All candidates ids from different sources |
+
+<a name="toUsableClientId"></a>
+
+## toUsableClientId(clientsIds) ⇒
+Pick a usable client id from different sources
+
+**Kind**: global function  
+**Returns**: A usable client id  
+
+| Param | Description |
+| --- | --- |
+| clientsIds | Every candidates clients ids |
 
 <a name="parseOAuth2Scope"></a>
 

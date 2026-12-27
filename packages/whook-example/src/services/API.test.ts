@@ -1,5 +1,3 @@
-import { createRequire } from 'module';
-import { join } from 'node:path';
 import {
   describe,
   test,
@@ -34,18 +32,13 @@ describe('API', () => {
   const BASE_URL = 'http://localhost:1337';
   const APP_ENV = 'test';
   const ENV = {};
-  // TODO: Use import.meta.resolve when Jest will support it
-  // See https://github.com/jestjs/jest/issues/14923
-  const require = createRequire(
-    join(process.cwd(), 'src', 'services', 'API.test.ts'),
-  );
   const WHOOK_RESOLVED_PLUGINS: WhookResolvedPluginsService = {
     [WHOOK_PROJECT_PLUGIN_NAME]: {
       mainURL: new URL('..', import.meta.url).toString(),
       types: ['routes'],
     },
     '@whook/whook': {
-      mainURL: 'file://' + require.resolve('@whook/whook'),
+      mainURL: import.meta.resolve('@whook/whook'),
       types: ['routes'],
     },
   };

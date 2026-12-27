@@ -43,6 +43,8 @@ import { CRON_DECLARATION_REG_EXP } from './CRONS_DECLARATIONS.js';
 import { COMMAND_DECLARATION_REG_EXP } from './COMMANDS_DECLARATIONS.js';
 import { type WhookMainDefinition } from './MAIN_HANDLER.js';
 import { initMainHandler } from '../index.js';
+import { unwrap } from 'zresult';
+import { eventuallyReduceToModuleRelativePath } from '../libs/module.js';
 
 const DEFAULT_INITIALIZER_PATH_MAP = {};
 const isRouteHandler = (injectedName: string) =>
@@ -90,14 +92,6 @@ export interface WhookAutoloadDependencies {
   access?: typeof _access;
   log?: LogService;
 }
-
-/* Architecture Note #2.9: the `$autoload` service
-Whook provides a simple way to load the constants, services
- and handlers of a project automatically though several
- strategies. It is done by implementing the `knifecycle`
- auto loading interface.
-*/
-export default singleton(name('$autoload', autoService(initAutoload)));
 
 /**
  * Initialize the Whook default DI autoloader
@@ -196,7 +190,7 @@ async function initAutoload({
         `📖 - Using "INITIALIZER_PATH_MAP" to resolve the "${injectedName}" module path.`,
       );
       modulePath = INITIALIZER_PATH_MAP[injectedName].startsWith('.')
-        ? resolve(INITIALIZER_PATH_MAP[injectedName])
+        ? unwrap(resolve(INITIALIZER_PATH_MAP[injectedName]))
         : INITIALIZER_PATH_MAP[injectedName];
     }
 
@@ -226,15 +220,9 @@ async function initAutoload({
       modulePath = (await checkAccess({ log, access }, finalPath)).toString();
 
       if (pluginName !== WHOOK_PROJECT_PLUGIN_NAME) {
-        // TODO: This assumes a `dist`/`src` folder which
-        // is not necessarily true (`..`)
-        const prefix = new URL('..', resolvedPlugin.mainURL).toString();
+        const prefix = new URL('.', resolvedPlugin.mainURL).toString();
 
-        if (
-          modulePath.startsWith(
-            new URL('..', resolvedPlugin.mainURL).toString(),
-          )
-        ) {
+        if (prefix) {
           modulePath = modulePath.replace(prefix, pluginName + '/');
         }
       }
@@ -296,7 +284,7 @@ async function initAutoload({
               ],
               name(injectedName, initMainHandler),
             ),
-            '@whook/whook/dist/services/MAIN_HANDLER.js',
+            '@whook/whook/services/MAIN_HANDLER.js',
           );
         }
 
@@ -319,15 +307,9 @@ async function initAutoload({
           for (const pluginName of WHOOK_PLUGINS) {
             if (pluginName !== WHOOK_PROJECT_PLUGIN_NAME) {
               const resolvedPlugin = WHOOK_RESOLVED_PLUGINS[pluginName];
-              // TODO: This assumes a `dist`/`src` folder which
-              // is not necessarily true (`..`)
-              const prefix = new URL('..', resolvedPlugin.mainURL).toString();
+              const prefix = new URL('.', resolvedPlugin.mainURL).toString();
 
-              if (
-                modulePath.startsWith(
-                  new URL('..', resolvedPlugin.mainURL).toString(),
-                )
-              ) {
+              if (modulePath.startsWith(prefix)) {
                 modulePath = modulePath.replace(prefix, pluginName + '/');
               }
             }
@@ -337,6 +319,8 @@ async function initAutoload({
     }
 
     if (modulePath) {
+      modulePath = eventuallyReduceToModuleRelativePath(modulePath);
+
       log(
         'debug',
         `✅ - Module path of "${injectedName}" found at "${modulePath}".`,
@@ -348,7 +332,7 @@ async function initAutoload({
 
     log('debug', `💿 - Service "${injectedName}" found in "${modulePath}".`);
 
-    const resolvedInitializer = (await importer(modulePath))
+    const resolvedInitializer = unwrap(await importer(modulePath))
       .default as ProviderInitializer<Dependencies, Service>;
 
     log(
@@ -576,3 +560,11 @@ export async function checkAccess(
     return '';
   }
 }
+
+/* Architecture Note #2.9: the `$autoload` service
+Whook provides a simple way to load the constants, services
+ and handlers of a project automatically though several
+ strategies. It is done by implementing the `knifecycle`
+ auto loading interface.
+*/
+export default singleton(name('$autoload', autoService(initAutoload)));

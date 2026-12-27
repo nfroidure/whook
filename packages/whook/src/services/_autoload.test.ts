@@ -20,6 +20,7 @@ import {
   type WhookResolvedPluginsService,
 } from './WHOOK_RESOLVED_PLUGINS.js';
 import { type WhookDefinitions } from './DEFINITIONS.js';
+import { ok } from 'zresult';
 
 describe('$autoload', () => {
   const WHOOK_PLUGINS = [WHOOK_PROJECT_PLUGIN_NAME];
@@ -165,11 +166,13 @@ describe('$autoload', () => {
         DEFINITIONS: EMPTY_DEFINITIONS,
       });
       resolve.mockReturnValueOnce(
-        'file:///home/whoami/my-whook-project/src/services/API.js',
+        ok('file:///home/whoami/my-whook-project/src/services/API.js'),
       );
-      importer.mockImplementationOnce(async () => ({
-        default: service(async () => ({ info: {} }), 'API'),
-      }));
+      importer.mockImplementationOnce(async () =>
+        ok({
+          default: service(async () => ({ info: {} }), 'API'),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
@@ -236,11 +239,16 @@ describe('$autoload', () => {
         DEFINITIONS: WHITH_HANDLER_DEFINITIONS,
       });
       resolve.mockReturnValueOnce(
-        'file:///home/whoami/my-whook-project/src/routes/getPing.js',
+        ok('file:///home/whoami/my-whook-project/src/routes/getPing.js'),
       );
-      importer.mockResolvedValueOnce({
-        default: service(async () => async () => ({ status: 200 }), 'getPing'),
-      });
+      importer.mockResolvedValueOnce(
+        ok({
+          default: service(
+            async () => async () => ({ status: 200 }),
+            'getPing',
+          ),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
@@ -355,11 +363,16 @@ describe('$autoload', () => {
         security: [],
       } as WhookDefinitions);
       resolve.mockReturnValueOnce(
-        'file:///home/whoami/my-whook-project/src/routes/getPing.js',
+        ok('file:///home/whoami/my-whook-project/src/routes/getPing.js'),
       );
-      importer.mockResolvedValueOnce({
-        default: service(async () => async () => ({ status: 200 }), 'getPing'),
-      });
+      importer.mockResolvedValueOnce(
+        ok({
+          default: service(
+            async () => async () => ({ status: 200 }),
+            'getPing',
+          ),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
@@ -439,11 +452,16 @@ describe('$autoload', () => {
         DEFINITIONS: WHITH_HANDLER_DEFINITIONS,
       });
       resolve.mockReturnValueOnce(
-        'file:///home/whoami/my-whook-project/src/routes/getPing.js',
+        ok('file:///home/whoami/my-whook-project/src/routes/getPing.js'),
       );
-      importer.mockResolvedValueOnce({
-        default: service(async () => async () => ({ status: 200 }), 'getPing'),
-      });
+      importer.mockResolvedValueOnce(
+        ok({
+          default: service(
+            async () => async () => ({ status: 200 }),
+            'getPing',
+          ),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
@@ -509,14 +527,19 @@ describe('$autoload', () => {
       $injector.mockResolvedValueOnce({
         DEFINITIONS: EMPTY_DEFINITIONS,
       });
-      importer.mockResolvedValueOnce({
-        default: service(async () => async () => ({ status: 200 }), 'getPing'),
-      });
+      importer.mockResolvedValueOnce(
+        ok({
+          default: service(
+            async () => async () => ({ status: 200 }),
+            'getPing',
+          ),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
         INITIALIZER_PATH_MAP: {
-          getPing: '@whook/plugin/dist/routes/getPing.js',
+          getPing: '@whook/plugin/routes/getPing.js',
         },
         APP_CONFIG: {},
         WHOOK_PLUGINS,
@@ -539,13 +562,13 @@ describe('$autoload', () => {
        {
          "importerCalls": [
            [
-             "@whook/plugin/dist/routes/getPing.js",
+             "@whook/plugin/routes/getPing.js",
            ],
          ],
          "injectorCalls": [],
          "location": {
            "exportName": "default",
-           "url": "@whook/plugin/dist/routes/getPing.js",
+           "url": "@whook/plugin/routes/getPing.js",
          },
          "logCalls": [
            [
@@ -558,15 +581,15 @@ describe('$autoload', () => {
            ],
            [
              "debug",
-             "✅ - Module path of "getPing" found at "@whook/plugin/dist/routes/getPing.js".",
+             "✅ - Module path of "getPing" found at "@whook/plugin/routes/getPing.js".",
            ],
            [
              "debug",
-             "💿 - Service "getPing" found in "@whook/plugin/dist/routes/getPing.js".",
+             "💿 - Service "getPing" found in "@whook/plugin/routes/getPing.js".",
            ],
            [
              "debug",
-             "💿 - Loading "getPing" initializer from "@whook/plugin/dist/routes/getPing.js".",
+             "💿 - Loading "getPing" initializer from "@whook/plugin/routes/getPing.js".",
            ],
          ],
          "resolveCalls": [],
@@ -580,11 +603,16 @@ describe('$autoload', () => {
         DEFINITIONS: EMPTY_DEFINITIONS,
       });
       resolve.mockReturnValueOnce(
-        'file:///home/whoami/my-whook-project/src/routes/getPing.js',
+        ok('file:///home/whoami/my-whook-project/src/routes/getPing.js'),
       );
-      importer.mockResolvedValueOnce({
-        default: service(async () => async () => ({ status: 200 }), 'getPing'),
-      });
+      importer.mockResolvedValueOnce(
+        ok({
+          default: service(
+            async () => async () => ({ status: 200 }),
+            'getPing',
+          ),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
@@ -660,11 +688,18 @@ describe('$autoload', () => {
         throw new YError('E_NO_ACCESS');
       });
       resolve.mockReturnValueOnce(
-        'file:///var/lib/node/node_modules/@whook/whook/dist/routes/getPing.js',
+        ok(
+          'file:///var/lib/node/node_modules/@whook/whook/dist/routes/getPing.js',
+        ),
       );
-      importer.mockResolvedValueOnce({
-        default: service(async () => async () => ({ status: 200 }), 'getPing'),
-      });
+      importer.mockResolvedValueOnce(
+        ok({
+          default: service(
+            async () => async () => ({ status: 200 }),
+            'getPing',
+          ),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
@@ -702,13 +737,13 @@ describe('$autoload', () => {
        {
          "importerCalls": [
            [
-             "@whook/whook/dist/services/getPing.js",
+             "@whook/whook/services/getPing.js",
            ],
          ],
          "injectorCalls": [],
          "location": {
            "exportName": "default",
-           "url": "@whook/whook/dist/services/getPing.js",
+           "url": "@whook/whook/services/getPing.js",
          },
          "logCalls": [
            [
@@ -729,15 +764,15 @@ describe('$autoload', () => {
            ],
            [
              "debug",
-             "✅ - Module path of "getPing" found at "@whook/whook/dist/services/getPing.js".",
+             "✅ - Module path of "getPing" found at "@whook/whook/services/getPing.js".",
            ],
            [
              "debug",
-             "💿 - Service "getPing" found in "@whook/whook/dist/services/getPing.js".",
+             "💿 - Service "getPing" found in "@whook/whook/services/getPing.js".",
            ],
            [
              "debug",
-             "💿 - Loading "getPing" initializer from "@whook/whook/dist/services/getPing.js".",
+             "💿 - Loading "getPing" initializer from "@whook/whook/services/getPing.js".",
            ],
          ],
          "resolveCalls": [],
@@ -751,14 +786,18 @@ describe('$autoload', () => {
         DEFINITIONS: WITH_WRAPPERS_DEFINITIONS,
       });
       resolve.mockReturnValueOnce(
-        'file:///home/whoami/my-whook-project/src/routes/wrapRouteHandler.js',
-      );
-      importer.mockResolvedValueOnce({
-        default: service(
-          async () => async (id: string) => id,
-          'wrapRouteHandler',
+        ok(
+          'file:///home/whoami/my-whook-project/src/routes/wrapRouteHandler.js',
         ),
-      });
+      );
+      importer.mockResolvedValueOnce(
+        ok({
+          default: service(
+            async () => async (id: string) => id,
+            'wrapRouteHandler',
+          ),
+        }),
+      );
 
       const $autoload = await initAutoload({
         $injector,
