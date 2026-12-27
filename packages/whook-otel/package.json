@@ -28,7 +28,7 @@
     }
   },
   "name": "@whook/otel",
-  "version": "27.0.3",
+  "version": "28.0.0",
   "description": "OpenTelemetry instrumentation wrappers for Whook",
   "type": "module",
   "publishConfig": {
@@ -78,7 +78,7 @@
   "homepage": "https://github.com/nfroidure/whook",
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",
-    "@whook/whook": "^27.0.3",
+    "@whook/whook": "^28.0.0",
     "common-services": "^21.0.1",
     "knifecycle": "^22.0.0"
   },

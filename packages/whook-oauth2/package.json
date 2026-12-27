@@ -28,7 +28,7 @@
     }
   },
   "name": "@whook/oauth2",
-  "version": "27.1.0",
+  "version": "28.0.0",
   "description": "OAuth2 implementation for Whook servers",
   "type": "module",
   "publishConfig": {
@@ -67,8 +67,8 @@
   },
   "homepage": "https://github.com/nfroidure/whook",
   "dependencies": {
-    "@whook/authorization": "^27.0.3",
-    "@whook/whook": "^27.0.3",
+    "@whook/authorization": "^28.0.0",
+    "@whook/whook": "^28.0.0",
     "camelcase": "^10.0.1",
     "common-services": "^21.0.1",
     "cookie": "^2.0.2",

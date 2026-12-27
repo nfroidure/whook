@@ -28,7 +28,7 @@
     }
   },
   "name": "@whook/create",
-  "version": "27.0.3",
+  "version": "28.0.0",
   "description": "Kickstart a new Whook server",
   "type": "module",
   "publishConfig": {
@@ -84,7 +84,7 @@
   "homepage": "https://github.com/nfroidure/whook",
   "dependencies": {
     "@inquirer/prompts": "^10.0.3",
-    "@whook/example": "^27.0.3",
+    "@whook/example": "^28.0.0",
     "axios": "^1.23.0",
     "common-services": "^21.0.1",
     "debug": "^4.4.3",
