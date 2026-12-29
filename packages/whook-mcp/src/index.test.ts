@@ -182,7 +182,7 @@ describe('wrapHTTPRouterWithMCPServer', () => {
     }).toMatchInlineSnapshot(`
      {
        "data": "event: message
-     data: {"result":{"tools":[{"name":"getPing","description":"Checks API's availability.","annotations":{"readOnlyHint":true,"idempotentHint":true,"destructiveHint":false,"openWorldHint":true},"inputSchema":{"$ref":"#/$defs/getPingInput","$defs":{"getPingInput":{"type":"object","required":[],"properties":{}}},"type":"object"},"outputSchema":{"$ref":"#/$defs/getPingOutput","$defs":{"getPingOutput":{"type":"object","required":["status","body"],"properties":{"status":{"const":200},"body":{"type":"object","additionalProperties":false,"properties":{"pong":{"type":"string","enum":["pong"]}}}}}},"type":"object"}}]},"jsonrpc":"2.0","id":2}
+     data: {"result":{"tools":[{"name":"getPing","description":"Checks API's availability.","annotations":{"readOnlyHint":true,"idempotentHint":true,"destructiveHint":false,"openWorldHint":true},"inputSchema":{"$ref":"#/$defs/getPingInput","components":{},"$defs":{"getPingInput":{"type":"object","required":[],"properties":{}}},"type":"object"},"outputSchema":{"$ref":"#/$defs/getPingOutput","components":{},"$defs":{"getPingOutput":{"type":"object","required":["status","body"],"properties":{"status":{"const":200},"body":{"type":"object","additionalProperties":false,"properties":{"pong":{"type":"string","enum":["pong"]}}}}}},"type":"object"}}]},"jsonrpc":"2.0","id":2}
 
      ",
        "headers": {

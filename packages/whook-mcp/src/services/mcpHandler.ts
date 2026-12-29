@@ -278,7 +278,9 @@ async function initMCPHandler({
                     [parameter.name]:
                       'schema' in parameter
                         ? {
-                            description: parameter.description,
+                            ...(parameter.description
+                              ? { description: parameter.description }
+                              : {}),
                             ...parameter.schema,
                           }
                         : true,
@@ -330,7 +332,7 @@ async function initMCPHandler({
     );
     const finalInputSchema = {
       $ref: `#/$defs/${operation.operationId}Input`,
-      components: cleanedOpenAPI.components,
+      components: cleanedOpenAPI.components || {},
       $defs: {
         [`${operation.operationId}Input`]: inputSchema,
       },
@@ -338,7 +340,7 @@ async function initMCPHandler({
     const finalOutputSchema = outputSchema
       ? {
           $ref: `#/$defs/${operation.operationId}Output`,
-          components: cleanedOpenAPI.components,
+          components: cleanedOpenAPI.components || {},
           $defs: {
             [`${operation.operationId}Output`]: outputSchema,
           },
