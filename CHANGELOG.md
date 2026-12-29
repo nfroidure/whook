@@ -1,3 +1,8 @@
+## [28.0.0](https://github.com/nfroidure/whook/compare/v28.1.0...v28.0.0) (2026-12-29)
+
+### Bug Fixes
+
+* avoid bad json values ([894c23f](https://github.com/nfroidure/whook/commit/894c23feed77660040ca3ad8ddeca842edf0c744))
 
 ## [28.0.0](https://github.com/nfroidure/whook/compare/v27.2.0...v28.0.0) (2026-12-27)
 
