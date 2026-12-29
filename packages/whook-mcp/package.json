@@ -28,7 +28,7 @@
     }
   },
   "name": "@whook/mcp",
-  "version": "28.0.0",
+  "version": "28.1.0",
   "description": "Adds an MCP server that proxies the API routes",
   "type": "module",
   "publishConfig": {

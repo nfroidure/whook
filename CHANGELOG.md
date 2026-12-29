@@ -1,3 +1,4 @@
+
 ## [28.0.0](https://github.com/nfroidure/whook/compare/v27.2.0...v28.0.0) (2026-12-27)
 
 ## [27.0.3](https://github.com/nfroidure/whook/compare/v27.1.2...v27.0.3) (2026-12-16)
