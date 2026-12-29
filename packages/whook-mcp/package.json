@@ -92,7 +92,7 @@
     "common-services": "^21.0.1",
     "knifecycle": "^22.0.0",
     "type-fest": "^6.0.3",
-    "ya-json-schema-lib": "^1.0.2",
+    "ya-json-schema-lib": "^1.1.1",
     "ya-json-schema-types": "^2.0.4",
     "ya-open-api-types": "^4.0.0",
     "yerror": "^11.1.0",

@@ -77,7 +77,7 @@ export interface WhookMCPOptions {
   /** Avoid $refs since some clients does not support it.
    * It will though remove circular schemas capabilities.
    */
-  avoidSchemasRefs: boolean;
+  avoidSchemasRefs: boolean | JSONSchema;
   /** Allows to prebuild definitions at startup (default: false) */
   prebuildTools: boolean;
   /** Security requirements keys to check
@@ -353,7 +353,7 @@ async function initMCPHandler({
                 await dereference(
                   {
                     baseURI: 'virtual://main',
-                    circular: 'remove',
+                    circular: MCP_OPTIONS.avoidSchemasRefs || 'ignore',
                   },
                   finalInputSchema as unknown as JsonValue,
                 ),
@@ -389,7 +389,10 @@ async function initMCPHandler({
                     await dereference(
                       {
                         baseURI: 'virtual://main',
-                        circular: 'remove',
+                        circular:
+                          MCP_OPTIONS.avoidSchemasRefs !== true
+                            ? MCP_OPTIONS.avoidSchemasRefs
+                            : 'ignore',
                       },
                       finalOutputSchema as unknown as JsonValue,
                     ),
