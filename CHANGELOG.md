@@ -1,3 +1,9 @@
+## [28.0.0](https://github.com/nfroidure/whook/compare/v28.1.1...v28.0.0) (2026-12-30)
+
+### Bug Fixes
+
+* **@whook/mcp:** allow to use new depth feature ([84a67c3](https://github.com/nfroidure/whook/commit/84a67c3e2b4d88c77d4fe38ead10d4c55ce35351))
+
 ## [28.0.0](https://github.com/nfroidure/whook/compare/v28.1.0...v28.0.0) (2026-12-29)
 
 ### Bug Fixes
